@@ -154,7 +154,7 @@ const Game3D = (() => {
 
         if ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches) {
             touchControls.dataset.isTouch = 'true';
-            if (tiltBtn && typeof window.DeviceOrientationEvent !== 'undefined') {
+            if (tiltBtn && (typeof window.DeviceOrientationEvent !== 'undefined' || typeof window.DeviceMotionEvent !== 'undefined')) {
                 tiltBtn.classList.remove('hidden');
             }
         }
@@ -2168,44 +2168,110 @@ const Game3D = (() => {
             showMainMenu();
         });
 
-        // Smartphone Tilt / Gyro Steering (works in Portrait & Landscape on iOS & Android over HTTPS!)
+        // Smartphone Tilt / Gyro + Accelerometer Steering (Android & iOS, Portrait & Landscape!)
+        let tiltEventsCount = 0;
+        let tiltCheckTimer = null;
+        let hasOrientationData = false;
+        let accelZero = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        function getScreenAngle() {
+            if (screen.orientation && typeof screen.orientation.angle === 'number') {
+                return screen.orientation.angle;
+            }
+            return typeof window.orientation === 'number' ? window.orientation : 0;
+        }
+
+        function applyTiltTarget(target) {
+            tiltSteer += (target - tiltSteer) * 0.35;
+            if (tiltBtn && isTiltEnabled) {
+                const arrow = tiltSteer > 0.14 ? '◀' : (tiltSteer < -0.14 ? '▶' : '●');
+                tiltBtn.textContent = `📱 Kippen ${arrow}`;
+            }
+        }
+
         function handleDeviceOrientation(e) {
             if (!isTiltEnabled) return;
-            const angle = (screen.orientation && typeof screen.orientation.angle === 'number')
-                ? screen.orientation.angle
-                : (typeof window.orientation === 'number' ? window.orientation : 0);
+            // Ignore empty/null readings that many Android phones fire on attach
+            if (typeof e.gamma !== 'number' && typeof e.beta !== 'number') return;
+            if (e.gamma === null && e.beta === null) return;
 
-            let tiltDeg = 0;
+            const angle = getScreenAngle();
+            let tiltDeg = null;
             if (angle === 90) {
-                tiltDeg = e.beta || 0;
+                if (typeof e.beta === 'number') tiltDeg = e.beta;
             } else if (angle === -90 || angle === 270) {
-                tiltDeg = -(e.beta || 0);
+                if (typeof e.beta === 'number') tiltDeg = -e.beta;
             } else if (angle === 180) {
-                tiltDeg = -(e.gamma || 0);
+                if (typeof e.gamma === 'number') tiltDeg = -e.gamma;
             } else {
-                tiltDeg = e.gamma || 0;
+                if (typeof e.gamma === 'number') tiltDeg = e.gamma;
             }
+            if (tiltDeg === null || isNaN(tiltDeg)) return;
 
+            hasOrientationData = true;
+            tiltEventsCount++;
             tiltRawAngle = tiltDeg;
             if (tiltZeroAngle === null) {
                 tiltZeroAngle = tiltDeg;
             }
 
             const delta = tiltDeg - tiltZeroAngle;
-            const deadzone = 3.5;
-            const maxAngle = 22.0;
+            const deadzone = 3.0;
+            const maxAngle = 20.0;
             let target = 0;
             if (Math.abs(delta) > deadzone) {
                 const sign = delta > 0 ? 1 : -1;
                 const mag = Math.min(1, (Math.abs(delta) - deadzone) / (maxAngle - deadzone));
-                // Tilting left (delta < 0) -> steerInput > 0 (+X = screen left); tilting right -> steerInput < 0
+                // Tilting left (delta < 0) -> steerInput > 0 (+X = screen left)
                 target = -sign * mag;
             }
-            tiltSteer += (target - tiltSteer) * 0.32;
+            applyTiltTarget(target);
+        }
+
+        // Universal Android/iOS Accelerometer Fallback (works on ALL phones even without gyroscope!)
+        function handleDeviceMotion(e) {
+            if (!isTiltEnabled || hasOrientationData) return;
+            const ag = e.accelerationIncludingGravity;
+            if (!ag || (ag.x === null && ag.y === null)) return;
+
+            const ax = typeof ag.x === 'number' ? ag.x : 0;
+            const ay = typeof ag.y === 'number' ? ag.y : 0;
+            if (ax === 0 && ay === 0) return;
+
+            const angle = getScreenAngle();
+            let lateral = 0;
+            if (angle === 90) {
+                lateral = ay;
+            } else if (angle === -90 || angle === 270) {
+                lateral = -ay;
+            } else if (angle === 180) {
+                lateral = -ax;
+            } else {
+                lateral = ax;
+            }
+            // iOS negates accelerationIncludingGravity relative to W3C/Android Chrome
+            if (isIOS) lateral = -lateral;
+
+            tiltEventsCount++;
+            if (accelZero === null) {
+                accelZero = lateral;
+            }
+            const delta = lateral - accelZero; // Android: tilting LEFT gives positive delta!
+            const deadzone = 0.55;
+            const maxG = 3.8;
+            let target = 0;
+            if (Math.abs(delta) > deadzone) {
+                const sign = delta > 0 ? 1 : -1;
+                const mag = Math.min(1, (Math.abs(delta) - deadzone) / (maxG - deadzone));
+                target = sign * mag;
+            }
+            applyTiltTarget(target);
         }
 
         window.addEventListener('orientationchange', () => {
-            tiltZeroAngle = null; // Re-calibrate neutral angle cleanly when rotating phone!
+            tiltZeroAngle = null;
+            accelZero = null;
         });
 
         async function toggleTiltSteering() {
@@ -2213,10 +2279,18 @@ const Game3D = (() => {
                 isTiltEnabled = false;
                 tiltSteer = 0;
                 tiltZeroAngle = null;
+                accelZero = null;
+                hasOrientationData = false;
+                if (tiltCheckTimer) { clearTimeout(tiltCheckTimer); tiltCheckTimer = null; }
                 if (tiltBtn) tiltBtn.textContent = '📱 Kippen: AUS';
                 const leftPad = document.querySelector('.touch-left');
                 if (leftPad) leftPad.style.opacity = '1';
                 showComboToast('📱 Kipp-Steuerung AUS', '#94a3b8');
+                return;
+            }
+
+            if (!window.isSecureContext) {
+                showBanner('🔒 HTTPS erforderlich', 'Android & iOS erlauben Kipp-Sensoren nur über HTTPS (z. B. GitHub Pages)!', '#f59e0b', 3800);
                 return;
             }
 
@@ -2225,25 +2299,47 @@ const Game3D = (() => {
                 try {
                     const state = await DeviceOrientationEvent.requestPermission();
                     if (state !== 'granted') {
-                        showBanner('📱 Sensor blockiert', 'Bitte Bewegungs- & Ausrichtungszugriff in Safari erlauben.', '#ef4444', 3000);
+                        showBanner('📱 Sensor blockiert', 'Bitte Bewegungs- & Ausrichtungszugriff im Browser erlauben.', '#ef4444', 3200);
                         return;
                     }
                 } catch (err) {
-                    showBanner('📱 HTTPS benötigt', 'Kipp-Steuerung funktioniert auf iPhone über HTTPS (z. B. GitHub Pages).', '#f59e0b', 3200);
+                    showBanner('📱 Sensor-Fehler', 'Konnte Kipp-Sensor nicht aktivieren.', '#f59e0b', 3000);
                     return;
                 }
+            }
+            if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                try { await DeviceMotionEvent.requestPermission(); } catch (err) {}
             }
 
             if (!tiltListenerAttached) {
                 window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+                window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+                window.addEventListener('devicemotion', handleDeviceMotion, true);
                 tiltListenerAttached = true;
             }
+
             isTiltEnabled = true;
-            tiltZeroAngle = null; // Calibrates to current hand position on first reading!
-            if (tiltBtn) tiltBtn.textContent = '📱 Kippen: AN';
+            tiltEventsCount = 0;
+            hasOrientationData = false;
+            tiltZeroAngle = null;
+            accelZero = null;
+            if (tiltBtn) tiltBtn.textContent = '📱 Kippen ●';
             const leftPad = document.querySelector('.touch-left');
             if (leftPad) leftPad.style.opacity = '0.35';
             showComboToast('📱 Kipp-Steuerung AN! Handy neigen zum Lenken', '#22c55e');
+
+            // Watchdog: tell user clearly if the browser/device blocked motion sensors
+            if (tiltCheckTimer) clearTimeout(tiltCheckTimer);
+            tiltCheckTimer = setTimeout(() => {
+                if (isTiltEnabled && tiltEventsCount === 0) {
+                    showBanner(
+                        '📱 Kein Kipp-Signal',
+                        'Im Browser unter Website-Einstellungen „Bewegungssensoren“ erlauben (und Seite über HTTPS öffnen)!',
+                        '#f59e0b',
+                        4200
+                    );
+                }
+            }, 1300);
         }
 
         if (tiltBtn) {
