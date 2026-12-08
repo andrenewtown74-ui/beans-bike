@@ -1,38 +1,75 @@
-# Bohnen-Bike
+# 🚲 Bohnen-Bike 3D (Cartoon Edition)
 
-Ein physikbasiertes 2D-Browserspiel im 8-Bit-Retrostil, entwickelt mit Vanilla JavaScript und HTML5 Canvas.
+Ein physikbasiertes **Third-Person-3D-Browserspiel** im knalligen **Cartoon-/Toon-Shading-Stil** (Three.js & Vanilla JavaScript) — inklusive der klassischen **2D-Retrostil-Version**!
 
-## Spielbeschreibung
-Der Spieler steuert die "Bohne" auf einem Fahrrad durch 6 herausfordernde Level mit unterschiedlichen Thematiken (Wald, Schnee, Mond, Dschungel, Höhle und die Straßen von Paris). Das Ziel ist es, das Ende jedes Levels zu erreichen, Hindernissen auszuweichen, Bonuspunkte zu sammeln und sich einen Platz in der globalen Highscore-Liste zu sichern. 
+🎮 **Direkt spielen (GitHub Pages):**
+* **3D-Version (Standard):** `index.html` → [andrenewtown74-ui.github.io/beans-bike](https://andrenewtown74-ui.github.io/beans-bike/)
+* **Klassische 2D-Version:** `index2d.html` → direkt im Hauptmenü umschaltbar
 
-Nach einem Game Over oder dem erfolgreichen Abschluss des Spiels kann der Punktestand gespeichert werden, woraufhin man ins interaktive Hauptmenü zurückkehrt.
+---
 
-## Kernmechaniken
-* **Physik-Engine:** Eigens entwickelte 2D-Physik für das Fahrrad (getrennte Rad-Kollision, Rahmen-Kollision, Gravitation, Trägheit und Rutsch-Effekte auf Taubendreck).
-* **Interaktive Startseite:** Ein aufgeräumtes Hauptmenü mit Soundtrack, Top-20-Highscore-Ansicht und tanzender Bohne im Idle-Modus.
-* **Tiere fangen:** Fliegende Tiere (Vögel, Wespen, Fledermäuse, Affen) können durch Berührung eingefangen werden. Sie verwandeln sich in Seifenblasen und bringen Bonuspunkte.
-* **Gefahren:** Meteoriten, Steinschlag, Feuerbälle, Lava und Abgründe führen zu einem Absturz. Im Paris-Level droht zudem extreme Rutschgefahr!
-* **Fahrzeuge & Verkehr:** In jedem Level nähern sich von hinten themenspezifische Fahrzeuge (z.B. Pistenraupe, Tunnelbohrer oder weiße Pariser Taxis). Ein geschickter Sprung auf das Dach ermöglicht einen Super-Sprung. Frontal- oder Heckkollisionen führen zu einem Unfall mit Partikeleffekten und synthetisierten Audio-Kommentaren. Im 6. Level gibt es zudem Gegenverkehr durch Radfahrer und E-Roller.
-* **Audio-Synthese:** Vollständig im Browser generierte Soundeffekte (Web Audio API) für Motoren, Reifenquietschen und Warnsignale.
-* **Highscore:** Globale Bestenliste (Top 20), angebunden via Google Firebase Cloud Firestore (NoSQL).
+## 🌟 Spielbeschreibung
+Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo und überlangen **Schlapper-Armen** auf einem gestreckten Kult-Fahrrad durch **8 verrückte 3D-Welten**:
 
-## Steuerung
-Das Spiel erkennt automatisch, ob es auf einem Touch-Gerät oder am PC gespielt wird, und passt sich an. Durch spezielle CSS-Regeln ist das Spiel für iOS optimiert (Siri- und Kontextmenü-Blocker).
+1. **Wald** — Grüne Wiesen, Häuser, Autos, Wespen, Vögel & Rampen
+2. **Schnee** — Hügelige Winterpiste, Schneefall, Eisblöcke & Pistenraupen
+3. **Mond** — Niedrige Schwerkraft, Sternenhimmel mit Erde, Mond-Rover & schräg einschlagende Feuer-Meteoriten, die glühende Krater sprengen
+4. **Dschungel** — Tropischer Regen, Lianenbrücken, Affen & Safari-Jeeps
+5. **Höhle** — Dunkler Felstunnel mit Scheinwerfer-Kegel, Schlamm, Fledermäusen, Tunnelbohrern & Lava-Abgründen
+6. **Paris** — Sonnenuntergang mit Eiffelturm, Kopfsteinpflaster, Pariser Taxis, Ubers, Radlern, E-Rollern & rutschigem Taubendreck
+7. **Strand** — Wellige Dünen, Palmen, Pelikane & Lagunen mit springenden Haien
+8. **Stadion** — Flutlicht-Fußballstadion mit jubelnden Tribünen-Fans, Fußbällen, Stürmern, Torwarten & befahrbaren Toren
 
-**Tastatur:** 
-* **A / D** oder **Pfeiltasten links/rechts**: Bremsen / Beschleunigen
-* **N**: Hinterrad springen
-* **M**: Vorderrad springen
+---
 
-**Touch (Direkt am Fahrrad):** 
-* **Tippen auf das Vorderrad:** Vorderrad springen
-* **Tippen auf das Hinterrad:** Hinterrad springen
-* **Vorderrad antippen und nach vorne ziehen:** Beschleunigen (Gas)
-* **Hinterrad antippen und nach hinten ziehen:** Bremsen
+## 🔥 Kernmechaniken (3D Cartoon Edition)
+* **Cartoon-/Toon-Shading mit Comic-Konturen:** Abgestufte Cel-Shading-Materialien, schwarze Outlines, dynamisches Licht & echter 3D-Fahrradscheinwerfer für Mond und Höhle.
+* **Kult-Fahrrad & Schlapper-Arme:** Überlanges Fahrrad mit gelben Pedalen direkt unter dem Sattel, buntem breitem Schulranzen, rhythmischem Popo-Wackeln und 10-Segment-Gummi-Armen, die beim Lenken, Springen, Jubeln und beim Sturz wild durch die Luft fliegen.
+* **Dynamische Kamera (4 Perspektiven):** Beim Beschleunigen zieht die Bohne von der Kamera weg, beim Bremsen rückt sie maximal nah heran. Per `C` umschaltbar zwischen **Verfolger**, **Schräg-Seite (3/4-Ansicht)**, **Übersicht** und **Action**.
+* **Lebendiger Einbahnstraßen-Verkehr & gleiche Physikgesetze für alle:**
+  * Fahrzeuge rasen überwiegend **von hinten** heran (mit blinkender Rückspiegel-Spurwarnung am unteren Rand & Hupe), geben plötzlich Gas oder bremsen mit aufleuchtenden Bremslichtern und wechseln mit Blinker abrupt die Spur.
+  * Vereinzelte **Geisterfahrer** brettern in die falsche Richtung!
+  * **Dach-Supersprung:** Ein geschickter Sprung auf das gelbe Dach eines Fahrzeugs lässt das Fahrrad heile und katapultiert dich mit `+100` Punkten hoch in die Luft.
+  * **Zerstörung mit 3D-Fetzen & Überschlag:** Krachen Fahrzeuge ineinander oder in Hindernisse/Krater/Lava — oder rasen zu schnell über eine Rampe mit **Überschlag** — zerlegt es sie in fliegende 3D-Karosserie-Fetzen und hüpfende Räder.
+* **Tiere fangen & Kombos:** Berührte Tiere verwandeln sich in aufsteigende 3D-Seifenblasen mit Kombo-Bonuspunkten.
+* **Audio, Highscore & Lightning Arcade:** Individueller Soundtrack pro Level, Web-Audio-Synthese, globale **Top-20-Bestenliste** via Google Firebase Cloud Firestore sowie optionale **Lightning Arcade** (Pott & Spenden in Sats).
 
-## Entwickler-Cheats (Nur Tastatur)
-Zum einfachen Testen der Level gibt es versteckte Cheats:
-* **Tasten 1 bis 6:** Sofortiger Sprung in das jeweilige Level (1 = Wald, 6 = Paris).
+---
 
-## Installation / Ausführung
-Das Spiel benötigt keinen dedizierten lokalen Webserver für die Grundfunktionen. Die Datei `index.html` kann direkt in einem modernen Webbrowser (Desktop oder Mobile) geöffnet werden. Für die Speicherung und den Abruf des Highscores ist eine aktive Internetverbindung zur Firebase-Datenbank erforderlich.
+## 🎮 Steuerung
+
+### Desktop (Tastatur — 3D-Version)
+* **`A` / `D`** oder **`←` / `→`**: Lenken
+* **`W` / `S`** oder **`↑` / `↓`**: Beschleunigen / Bremsen
+* **`Leertaste`** (oder **`N` / `M`**): Springen
+* **`Shift`**: Wheelie-Boost
+* **`C`**: Kamera wechseln (`Verfolger` / `Schräg-Seite` / `Übersicht` / `Action`)
+* **`L`**: Scheinwerfer an/aus · **`P`**: Pause
+* **`1` bis `8`**: Entwickler-Levelsprung direkt ins gewünschte Level
+
+### Smartphone & Tablet (Touch & Kipp-Steuerung)
+Das Spiel erkennt Touch-Geräte automatisch (inkl. Hochformat-Weitwinkel und kompaktem Handy-HUD):
+* **On-Screen-Buttons:** Links `◀` / `▶` zum Lenken, rechts `⬆` / `⬇` für Gas/Bremse und **`JUMP!`** zum Springen.
+* **Kipp-Steuerung (`📱 Kippen`):** Über den Button oben rechts aktivierbar (nutzt Gyroskop + Beschleunigungssensor-Fallback für iOS & Android über HTTPS, im Hoch- und Querformat).
+* **Vollbild auf dem iPhone:** Seite in Safari öffnen → **Teilen (`□↑`)** → **„Zum Home-Bildschirm“** → über das App-Icon randlos im Vollbild starten.
+
+### Klassische 2D-Version (`index2d.html`)
+* **Tastatur:** `A`/`D` oder Pfeiltasten (Bremsen/Gas), `N` (Hinterrad springen), `M` (Vorderrad springen), `1`–`8` (Level-Sprung).
+* **Touch:** Direkt auf Vorder-/Hinterrad tippen und ziehen.
+
+---
+
+## 💻 Lokal starten / Projektstruktur
+Das Projekt benötigt **keinen Build-Step** und läuft direkt statisch auf GitHub Pages oder lokal im Browser:
+* **3D-Dateien:** `index.html`, `style3d.css`, `engine3d.js`, `models3d.js`, `levels3d.js`, `game3d.js`, `manifest.json`
+* **2D-Dateien:** `index2d.html`, `style.css`, `config.js`, `physics.js`, `render.js`, `game.js`
+* **Gemeinsame Module & Assets:** `audio.js`, `lightning.js`, `level1.json`–`level8.json`, `design_level_1.json`–`design_level_8.json`, `*.mp3`, `werbung.png`
+
+---
+
+## 👥 Credits
+* **Bohne:** kiwilu
+* **Spielidee:** newtown
+* **Musik:** newtown → Gemini
+* **Code (2D & 3D Cartoon Edition):** newtown → Gemini
+* **Datenbank:** Google Firebase Firestore
