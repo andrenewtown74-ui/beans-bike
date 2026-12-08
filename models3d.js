@@ -1,0 +1,1268 @@
+// ============================================================================
+// BOHNEN-BIKE 3D — PROCEDURAL CARTOON 3D MODELS (TOON + INK OUTLINES)
+// ============================================================================
+
+const Models3D = (() => {
+    const T = () => Engine3D;
+    let adTexture = null;
+
+    function getAdTexture() {
+        if (adTexture) return adTexture;
+        const loader = new THREE.TextureLoader();
+        adTexture = loader.load('werbung.png', (tex) => {
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.repeat.set(3, 1);
+            tex.needsUpdate = true;
+        }, undefined, () => {
+            // Fallback BGH banner if image can't load
+        });
+        return adTexture;
+    }
+
+    function box(w, h, d, color, outlineScale = 1.07, opts = {}) {
+        const m = new THREE.Mesh(
+            new THREE.BoxGeometry(w, h, d),
+            T().toonMaterial(color, opts)
+        );
+        m.castShadow = opts.castShadow !== false;
+        m.receiveShadow = opts.receiveShadow !== false;
+        if (outlineScale > 0) T().addOutline(m, outlineScale);
+        return m;
+    }
+
+    function cyl(rt, rb, h, seg, color, outlineScale = 1.07, opts = {}) {
+        const m = new THREE.Mesh(
+            new THREE.CylinderGeometry(rt, rb, h, seg),
+            T().toonMaterial(color, opts)
+        );
+        m.castShadow = opts.castShadow !== false;
+        m.receiveShadow = opts.receiveShadow !== false;
+        if (outlineScale > 0) T().addOutline(m, outlineScale);
+        return m;
+    }
+
+    function sphere(r, seg, color, outlineScale = 1.07, opts = {}) {
+        const m = new THREE.Mesh(
+            new THREE.SphereGeometry(r, seg, seg),
+            T().toonMaterial(color, opts)
+        );
+        m.castShadow = opts.castShadow !== false;
+        m.receiveShadow = opts.receiveShadow !== false;
+        if (outlineScale > 0) T().addOutline(m, outlineScale);
+        return m;
+    }
+
+    function cone(r, h, seg, color, outlineScale = 1.07, opts = {}) {
+        const m = new THREE.Mesh(
+            new THREE.ConeGeometry(r, h, seg),
+            T().toonMaterial(color, opts)
+        );
+        m.castShadow = opts.castShadow !== false;
+        m.receiveShadow = opts.receiveShadow !== false;
+        if (outlineScale > 0) T().addOutline(m, outlineScale);
+        return m;
+    }
+
+    // ==================== BICYCLE WHEEL ====================
+    function createBikeWheel(radius = 0.46) {
+        const wheel = new THREE.Group();
+        const tire = new THREE.Mesh(
+            new THREE.TorusGeometry(radius, 0.095, 10, 20),
+            T().toonMaterial('#1f2937')
+        );
+        tire.rotation.y = Math.PI / 2;
+        tire.castShadow = true;
+        T().addOutline(tire, 1.09);
+        wheel.add(tire);
+
+        const rim = new THREE.Mesh(
+            new THREE.TorusGeometry(radius - 0.08, 0.032, 8, 16),
+            T().toonMaterial('#f8fafc')
+        );
+        rim.rotation.y = Math.PI / 2;
+        wheel.add(rim);
+
+        const hub = cyl(0.06, 0.06, 0.16, 10, '#facc15', 1.15);
+        hub.rotation.z = Math.PI / 2;
+        wheel.add(hub);
+
+        // 4 Spokes
+        const spokeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+        for (let i = 0; i < 4; i++) {
+            const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, radius * 1.8, 5), spokeMat);
+            sp.rotation.x = (i * Math.PI) / 4;
+            wheel.add(sp);
+        }
+        return wheel;
+    }
+
+    // Reusable 10-segment floppy rubber-hose "Schlapper-Arm" builder
+    function createFloppyArm(segCount = 10, withHand = false) {
+        const segs = [];
+        const joints = [];
+        const segGeo = new THREE.CylinderGeometry(0.046, 0.046, 1.0, 8);
+        const jointGeo = new THREE.SphereGeometry(0.048, 8, 8);
+        const armMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        const group = new THREE.Group();
+        for (let i = 0; i < segCount; i++) {
+            const seg = new THREE.Mesh(segGeo, armMat);
+            group.add(seg);
+            segs.push(seg);
+            if (i < segCount - 1) {
+                const j = new THREE.Mesh(jointGeo, armMat);
+                group.add(j);
+                joints.push(j);
+            }
+        }
+        let hand = null;
+        if (withHand) {
+            hand = sphere(0.082, 8, '#ffffff', 1.22);
+            group.add(hand);
+        }
+        group.userData = { segs, joints, segCount, hand };
+        return group;
+    }
+
+    // ==================== CARTOON WHITE BEAN RIDER ("kiwilu") ====================
+    function createBeanCharacter(standalone = false) {
+        const bean = new THREE.Group();
+
+        // --- ARTICULATED POPO / HIP GROUP (wiggles wildly from behind!) ---
+        const buttGroup = new THREE.Group();
+        buttGroup.position.set(0, 0.28, -0.02);
+        bean.add(buttGroup);
+
+        // Smooth, clean, round plump white Bean Popo (no bumpy extra spheres!)
+        const lower = sphere(0.31, 18, '#ffffff', 1.09);
+        lower.scale.set(1.04, 0.90, 0.98);
+        buttGroup.add(lower);
+
+        // --- UPPER TORSO / HEAD GROUP (follows butt wiggle with playful cartoon lag!) ---
+        const upperGroup = new THREE.Group();
+        upperGroup.position.set(0, 0.42, 0.04);
+        bean.add(upperGroup);
+
+        const upper = sphere(0.26, 14, '#ffffff', 1.1);
+        upper.scale.set(0.88, 1.10, 0.84);
+        upper.position.set(0, 0.25, 0.02);
+        upperGroup.add(upper);
+
+        // Wide colorful Cartoon Schulranzen sitting on upper back (extra wide, same height so wiggly Popo stays in full view!)
+        const pack = box(0.50, 0.34, 0.19, '#2563eb', 1.10);
+        pack.position.set(0, 0.25, -0.24);
+        upperGroup.add(pack);
+
+        // Bright red top lid/flap across the wide Ranzen
+        const flap = box(0.52, 0.09, 0.21, '#ef4444', 1.06);
+        flap.position.set(0, 0.39, -0.24);
+        upperGroup.add(flap);
+
+        // Two bright yellow schoolbag buckles/clasps on the back
+        const buckleL = box(0.08, 0.10, 0.04, '#facc15', 1.14);
+        buckleL.position.set(-0.14, 0.31, -0.345);
+        upperGroup.add(buckleL);
+        const buckleR = buckleL.clone();
+        buckleR.position.x = 0.14;
+        upperGroup.add(buckleR);
+
+        // Classic bright orange/yellow safety reflector strip across the wide back!
+        const reflector = box(0.42, 0.06, 0.03, '#fb923c', 1.08, { emissive: 0xf97316, emissiveIntensity: 0.35 });
+        reflector.position.set(0, 0.16, -0.34);
+        upperGroup.add(reflector);
+
+        // Little green side pockets sticking out on both sides for extra wide Schulranzen charm
+        const pocketL = box(0.06, 0.18, 0.14, '#22c55e', 1.12);
+        pocketL.position.set(-0.27, 0.21, -0.24);
+        upperGroup.add(pocketL);
+        const pocketR = pocketL.clone();
+        pocketR.position.x = 0.27;
+        upperGroup.add(pocketR);
+
+        // Colorful shoulder straps
+        const strapL = box(0.06, 0.26, 0.22, '#facc15', 1.08);
+        strapL.position.set(-0.19, 0.28, -0.10);
+        upperGroup.add(strapL);
+        const strapR = strapL.clone();
+        strapR.position.x = 0.19;
+        upperGroup.add(strapR);
+
+        // Cute black cartoon eyes on front of upper bean
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
+        eyeL.position.set(-0.09, 0.34, 0.23);
+        upperGroup.add(eyeL);
+        const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
+        eyeR.position.set(0.09, 0.34, 0.23);
+        upperGroup.add(eyeR);
+
+        const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const sL = new THREE.Mesh(new THREE.SphereGeometry(0.017, 6, 6), shineMat);
+        sL.position.set(-0.075, 0.355, 0.268);
+        upperGroup.add(sL);
+        const sR = sL.clone();
+        sR.position.x = 0.105;
+        upperGroup.add(sR);
+
+        // Rosy cartoon cheeks
+        const cheekMat = T().toonMaterial('#fda4af');
+        const chL = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 8), cheekMat);
+        chL.scale.set(1.2, 0.7, 0.5);
+        chL.position.set(-0.16, 0.27, 0.19);
+        upperGroup.add(chL);
+        const chR = chL.clone();
+        chR.position.x = 0.16;
+        upperGroup.add(chR);
+
+        // Shoulder anchor points for the super-long dynamic arms!
+        const shoulderL = new THREE.Object3D();
+        shoulderL.position.set(-0.21, 0.18, 0.08);
+        upperGroup.add(shoulderL);
+        const shoulderR = new THREE.Object3D();
+        shoulderR.position.set(0.21, 0.18, 0.08);
+        upperGroup.add(shoulderR);
+
+        // If standalone (flying crash bean), add TWO super-long 10-segment flailing Schlapper-Arme + hands!
+        let crashArmL = null;
+        let crashArmR = null;
+        if (standalone) {
+            crashArmL = createFloppyArm(10, true);
+            crashArmR = createFloppyArm(10, true);
+            bean.add(crashArmL, crashArmR);
+        }
+
+        // Short cute cartoon legs attached to wiggly buttGroup (dynamically reach the spinning pedals right under the saddle!)
+        const hipL = new THREE.Object3D();
+        hipL.position.set(-0.14, -0.06, 0.02);
+        buttGroup.add(hipL);
+        const hipR = new THREE.Object3D();
+        hipR.position.set(0.14, -0.06, 0.02);
+        buttGroup.add(hipR);
+
+        // Standalone crash legs (used when Bean flies off bike)
+        let legL = null;
+        let legR = null;
+        if (standalone) {
+            legL = new THREE.Group();
+            legL.position.set(-0.14, -0.04, 0.02);
+            const legLMesh = cyl(0.042, 0.038, 0.44, 8, '#111111', 0);
+            legLMesh.position.y = -0.22;
+            legL.add(legLMesh);
+            const shoeL = box(0.13, 0.09, 0.22, '#ef4444', 1.15);
+            shoeL.position.set(0, -0.43, 0.05);
+            legL.add(shoeL);
+            buttGroup.add(legL);
+
+            legR = new THREE.Group();
+            legR.position.set(0.14, -0.04, 0.02);
+            const legRMesh = cyl(0.042, 0.038, 0.44, 8, '#111111', 0);
+            legRMesh.position.y = -0.22;
+            legR.add(legRMesh);
+            const shoeR = box(0.13, 0.09, 0.22, '#ef4444', 1.15);
+            shoeR.position.set(0, -0.43, 0.05);
+            legR.add(shoeR);
+            buttGroup.add(legR);
+        }
+
+        bean.userData = { buttGroup, upperGroup, hipL, hipR, legL, legR, shoulderL, shoulderR, crashArmL, crashArmR };
+        return bean;
+    }
+
+    // ==================== SIGNATURE SUPER-LONG BOHNEN-BIKE RIG ====================
+    function createPlayerRig() {
+        const root = new THREE.Group();
+        const tiltGroup = new THREE.Group(); // roll (lean) & pitch (wheelie/jump)
+        root.add(tiltGroup);
+
+        const frameColor = '#ef4444'; // punchy red cartoon bike frame!
+        const rearZ = -1.35;
+        const frontZ = 1.85; // Hilariously LONG wheelbase (3.20m) just like classic 2D Bohnen-Bike!
+        const seatZ = -1.02;
+
+        // Rear & Front wheels (compact cartoon wheels making the bike look even longer!)
+        const rearWheel = createBikeWheel(0.42);
+        rearWheel.position.set(0, 0.48, rearZ);
+        tiltGroup.add(rearWheel);
+
+        const frontAssembly = new THREE.Group();
+        frontAssembly.position.set(0, 0.48, frontZ);
+        tiltGroup.add(frontAssembly);
+
+        const frontWheel = createBikeWheel(0.42);
+        frontAssembly.add(frontWheel);
+
+        // Tall front fork + long steering column + wide handlebars way out in front!
+        const forkL = cyl(0.032, 0.028, 0.84, 8, frameColor, 1.15);
+        forkL.position.set(-0.08, 0.39, -0.06);
+        forkL.rotation.x = -0.2;
+        frontAssembly.add(forkL);
+
+        const forkR = forkL.clone();
+        forkR.position.x = 0.08;
+        frontAssembly.add(forkR);
+
+        const stem = cyl(0.038, 0.038, 0.56, 8, '#e2e8f0', 1.15);
+        stem.position.set(0, 0.96, -0.17);
+        stem.rotation.x = -0.2;
+        frontAssembly.add(stem);
+
+        const bar = cyl(0.034, 0.034, 1.04, 8, '#334155', 1.15);
+        bar.rotation.z = Math.PI / 2;
+        bar.position.set(0, 1.22, -0.23);
+        frontAssembly.add(bar);
+
+        // Bright yellow handlebar grips + grip anchors where the Bean's super-long arms attach!
+        const gripL = cyl(0.046, 0.046, 0.20, 8, '#facc15', 1.12);
+        gripL.rotation.z = Math.PI / 2;
+        gripL.position.set(-0.46, 1.22, -0.23);
+        frontAssembly.add(gripL);
+        const gripR = gripL.clone();
+        gripR.position.x = 0.46;
+        frontAssembly.add(gripR);
+
+        // White cartoon hands permanently gripping the distant handlebars!
+        const handL = sphere(0.072, 8, '#ffffff', 1.22);
+        handL.position.set(-0.44, 1.24, -0.23);
+        frontAssembly.add(handL);
+        const handR = sphere(0.072, 8, '#ffffff', 1.22);
+        handR.position.set(0.44, 1.24, -0.23);
+        frontAssembly.add(handR);
+
+        // Headlight lamp housing on handlebars
+        const lamp = cyl(0.095, 0.115, 0.20, 10, '#94a3b8', 1.12);
+        lamp.rotation.x = Math.PI / 2;
+        lamp.position.set(0, 1.16, -0.05);
+        frontAssembly.add(lamp);
+
+        const lampLens = sphere(0.09, 8, '#fef08a', 0, { emissive: 0xfef08a, emissiveIntensity: 0.9 });
+        lampLens.position.set(0, 1.16, 0.07);
+        frontAssembly.add(lampLens);
+
+        // Volumetric Headlight Beam Cone
+        const beamGeo = new THREE.ConeGeometry(4.2, 20, 16, 1, true);
+        beamGeo.translate(0, -10.0, 0);
+        beamGeo.rotateX(-Math.PI / 2);
+        const beamMat = new THREE.MeshBasicMaterial({
+            color: 0xfff59d,
+            transparent: true,
+            opacity: 0.22,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        });
+        const headlightBeam = new THREE.Mesh(beamGeo, beamMat);
+        headlightBeam.position.set(0, 1.14, 0.12);
+        headlightBeam.rotation.x = 0.12;
+        headlightBeam.visible = false;
+        frontAssembly.add(headlightBeam);
+
+        // Real Three.js SpotLight for Cave & Moon illumination!
+        const spotLight = new THREE.SpotLight(0xfff7cc, 2.8, 50, Math.PI / 4.2, 0.45, 1.1);
+        spotLight.position.set(0, 1.35, 0.25);
+        const spotTarget = new THREE.Object3D();
+        spotTarget.position.set(0, -0.5, 18);
+        frontAssembly.add(spotTarget);
+        spotLight.target = spotTarget;
+        spotLight.visible = false;
+        frontAssembly.add(spotLight);
+
+        // Stretched-out Long Bike Frame Tubes
+        function addTube(p1, p2, r = 0.044, col = frameColor) {
+            const v1 = new THREE.Vector3(...p1);
+            const v2 = new THREE.Vector3(...p2);
+            const len = v1.distanceTo(v2);
+            const m = cyl(r, r, len, 8, col, 1.18);
+            m.position.copy(v1).add(v2).multiplyScalar(0.5);
+            m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
+            tiltGroup.add(m);
+        }
+
+        // Realistic Stretched-Out Cartoon Bike Frame (NO nonsensical bar into the front wheel axle!)
+        const bbY = 0.74;
+        const bbZ = seatZ + 0.08;
+        const headTopZ = frontZ - 0.16;
+        const headBotZ = frontZ - 0.12;
+
+        // Rear triangle + seat tube
+        addTube([0, 0.48, rearZ], [0, bbY, bbZ]);               // short chainstay (rear axle -> bottom bracket)
+        addTube([0, 0.48, rearZ], [0, 1.08, seatZ]);            // rear seatstay (rear axle -> saddle)
+        addTube([0, bbY, bbZ], [0, 1.14, seatZ]);               // seat tube (bottom bracket -> saddle)
+
+        // Super-long stretched main triangle to steering head tube (leaving front wheel/fork free!)
+        addTube([0, 1.08, seatZ], [0, 1.24, headTopZ]);         // super-long top tube!
+        addTube([0, bbY, bbZ], [0, 1.02, headBotZ]);            // super-long down tube!
+        addTube([0, 1.00, headBotZ], [0, 1.26, headTopZ], 0.056, '#1e293b'); // sturdy head tube!
+
+        // Saddle way at the back
+        const saddle = box(0.24, 0.09, 0.38, '#1e293b', 1.12);
+        saddle.position.set(0, 1.16, seatZ);
+        tiltGroup.add(saddle);
+
+        // Clearly Visible Crankset & Yellow Pedals RIGHT UNDER THE SADDLE (perfect for the Bean's short legs!)
+        const crank = new THREE.Group();
+        crank.position.set(0, bbY, bbZ);
+        const bbAxle = cyl(0.055, 0.055, 0.46, 10, '#334155', 1.12);
+        bbAxle.rotation.z = Math.PI / 2;
+        crank.add(bbAxle);
+
+        const gear = cyl(0.17, 0.17, 0.05, 14, '#e2e8f0', 1.12);
+        gear.rotation.z = Math.PI / 2;
+        gear.position.x = -0.14;
+        crank.add(gear);
+
+        const crankR = 0.21;
+        // Left crank arm + horizontal yellow pedal + red shoe anchor
+        const pArmL = box(0.05, crankR + 0.04, 0.06, '#475569', 1.14);
+        pArmL.position.set(-0.22, crankR * 0.5, 0);
+        crank.add(pArmL);
+
+        const pedalL = new THREE.Group();
+        pedalL.position.set(-0.31, crankR, 0);
+        const pedalPadL = box(0.18, 0.065, 0.17, '#facc15', 1.14);
+        pedalL.add(pedalPadL);
+        const shoeOnPedalL = box(0.14, 0.10, 0.24, '#ef4444', 1.14);
+        shoeOnPedalL.position.set(0, 0.08, 0.03);
+        pedalL.add(shoeOnPedalL);
+        crank.add(pedalL);
+
+        // Right crank arm (opposite 180°) + horizontal yellow pedal + red shoe anchor
+        const pArmR = box(0.05, crankR + 0.04, 0.06, '#475569', 1.14);
+        pArmR.position.set(0.22, -crankR * 0.5, 0);
+        crank.add(pArmR);
+
+        const pedalR = new THREE.Group();
+        pedalR.position.set(0.31, -crankR, 0);
+        const pedalPadR = box(0.18, 0.065, 0.17, '#facc15', 1.14);
+        pedalR.add(pedalPadR);
+        const shoeOnPedalR = box(0.14, 0.10, 0.24, '#ef4444', 1.14);
+        shoeOnPedalR.position.set(0, 0.08, 0.03);
+        pedalR.add(shoeOnPedalR);
+        crank.add(pedalR);
+
+        tiltGroup.add(crank);
+
+        // Short dynamic legs connecting the Bean's wiggly hips directly to the spinning pedals!
+        const legGeo = new THREE.CylinderGeometry(0.042, 0.038, 1.0, 8);
+        const legMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        const bikeLegL = new THREE.Mesh(legGeo, legMat);
+        const bikeLegR = new THREE.Mesh(legGeo, legMat);
+        tiltGroup.add(bikeLegL, bikeLegR);
+
+        // Petite Cartoon Bean Rider seated way back on the rear saddle!
+        const bean = createBeanCharacter(false);
+        bean.position.set(0, 1.06, seatZ);
+        tiltGroup.add(bean);
+
+        // Dynamic SUPER-LONG FLOPPY RUBBER-HOSE "SCHLAPPER-ARME" (10 smooth segments + joints per arm!)
+        const longArmL = createFloppyArm(10, false);
+        const longArmR = createFloppyArm(10, false);
+        tiltGroup.add(longArmL, longArmR);
+
+        // Elongated ground shadow blob matching the long bicycle!
+        const shadowBlob = new THREE.Mesh(
+            new THREE.CircleGeometry(1.0, 16),
+            new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.36, depthWrite: false })
+        );
+        shadowBlob.rotation.x = -Math.PI / 2;
+        shadowBlob.scale.set(0.9, 1.95, 1.0);
+        shadowBlob.position.set(0, 0.06, 0.25);
+        root.add(shadowBlob);
+
+        return {
+            root,
+            tiltGroup,
+            rearWheel,
+            frontWheel,
+            frontAssembly,
+            crank,
+            pedalL,
+            pedalR,
+            shoeOnPedalL,
+            shoeOnPedalR,
+            bikeLegL,
+            bikeLegR,
+            bean,
+            longArmL,
+            longArmR,
+            handL,
+            handR,
+            headlightBeam,
+            spotLight,
+            lampLens,
+            shadowBlob
+        };
+    }
+
+    // ==================== VEHICLES (JUMPABLE ROOFS!) ====================
+    function createVehicle(type, color) {
+        const g = new THREE.Group();
+        let width = 2.3, height = 1.65, length = 4.2, roofY = 1.65;
+
+        const addWheels = (zPositions, xOff = 1.08, r = 0.42) => {
+            zPositions.forEach((zp) => {
+                [-xOff, xOff].forEach((xp) => {
+                    const w = cyl(r, r, 0.28, 12, '#1f2937', 1.1);
+                    w.rotation.z = Math.PI / 2;
+                    w.position.set(xp, r, zp);
+                    const hub = cyl(r * 0.45, r * 0.45, 0.30, 8, '#e2e8f0', 0);
+                    hub.rotation.z = Math.PI / 2;
+                    hub.position.set(xp, r, zp);
+                    g.add(w, hub);
+                });
+            });
+        };
+
+        if (type === 'snowcat') {
+            width = 2.8; height = 2.0; length = 4.6; roofY = 2.05;
+            // Tracks
+            const tL = box(0.65, 0.78, 4.0, '#1f2937', 1.07);
+            tL.position.set(-1.1, 0.42, 0);
+            const tR = tL.clone(); tR.position.x = 1.1;
+            g.add(tL, tR);
+            // Red/Orange cabin & body
+            const body = box(2.3, 0.85, 3.6, '#ea580c', 1.06);
+            body.position.set(0, 1.05, -0.1);
+            const cab = box(2.1, 0.85, 1.9, '#dc2626', 1.06);
+            cab.position.set(0, 1.72, 0.55);
+            const glass = box(2.14, 0.52, 1.55, '#bae6fd', 0);
+            glass.position.set(0, 1.76, 0.65);
+            // Front snowplow blade
+            const blade = box(3.1, 0.75, 0.35, '#facc15', 1.07);
+            blade.position.set(0, 0.55, 2.25);
+            blade.rotation.x = 0.25;
+            // Warning beacon
+            const beacon = cyl(0.18, 0.22, 0.28, 10, '#facc15', 1.1, { emissive: 0xf59e0b, emissiveIntensity: 0.7 });
+            beacon.position.set(0, 2.26, 0.6);
+            g.add(body, cab, glass, blade, beacon);
+        } else if (type === 'rover') {
+            width = 2.5; height = 1.7; length = 4.2; roofY = 1.75;
+            addWheels([-1.35, 0, 1.35], 1.15, 0.40);
+            const chassis = box(2.0, 0.55, 3.5, '#e2e8f0', 1.07);
+            chassis.position.set(0, 0.72, 0);
+            const goldBox = box(1.55, 0.72, 1.8, '#f59e0b', 1.07);
+            goldBox.position.set(0, 1.32, -0.2);
+            const dish = cone(0.65, 0.35, 12, '#f8fafc', 1.08);
+            dish.position.set(0, 1.95, 0.7);
+            dish.rotation.x = -0.6;
+            const solar = box(2.4, 0.08, 1.1, '#2563eb', 1.06);
+            solar.position.set(0, 1.72, -0.3);
+            g.add(chassis, goldBox, dish, solar);
+        } else if (type === 'jeep') {
+            width = 2.4; height = 1.85; length = 4.2; roofY = 1.85;
+            addWheels([-1.25, 1.25], 1.08, 0.48);
+            const body = box(2.15, 0.80, 3.8, '#4d7c0f', 1.06);
+            body.position.set(0, 0.88, 0);
+            const hood = box(2.05, 0.45, 1.4, '#65a30d', 1.06);
+            hood.position.set(0, 1.25, 1.0);
+            const roof = box(2.0, 0.16, 2.1, '#a16207', 1.08);
+            roof.position.set(0, 1.82, -0.45);
+            // Rollbar pillars
+            [[-0.9, -1.4], [0.9, -1.4], [-0.9, 0.4], [0.9, 0.4]].forEach(([px, pz]) => {
+                const post = cyl(0.06, 0.06, 0.75, 6, '#1f2937', 0);
+                post.position.set(px, 1.48, pz);
+                g.add(post);
+            });
+            const spare = cyl(0.38, 0.38, 0.24, 12, '#1f2937', 1.1);
+            spare.rotation.x = Math.PI / 2;
+            spare.position.set(0, 0.95, -2.0);
+            g.add(body, hood, roof, spare);
+        } else if (type === 'borer') {
+            width = 2.9; height = 2.2; length = 5.0; roofY = 2.25;
+            const hull = cyl(1.15, 1.15, 3.4, 14, '#52525b', 1.06);
+            hull.rotation.x = Math.PI / 2;
+            hull.position.set(0, 1.2, -0.5);
+            const drill = cone(1.15, 1.9, 12, '#facc15', 1.06);
+            drill.rotation.x = Math.PI / 2;
+            drill.position.set(0, 1.2, 2.1);
+            drill.name = 'spinPart';
+            const treadsL = box(0.55, 0.65, 3.5, '#18181b', 1.07);
+            treadsL.position.set(-1.18, 0.35, -0.4);
+            const treadsR = treadsL.clone(); treadsR.position.x = 1.18;
+            const light = sphere(0.28, 10, '#fef08a', 0, { emissive: 0xfef08a, emissiveIntensity: 0.9 });
+            light.position.set(0, 2.15, 1.0);
+            g.add(hull, drill, treadsL, treadsR, light);
+        } else if (type === 'cyclist' || type === 'escooter') {
+            width = 1.05; height = 1.65; length = 2.0; roofY = 1.65;
+            const isScooter = type === 'escooter';
+            const col = isScooter ? '#22c55e' : '#3b82f6';
+            const deck = box(0.35, 0.14, 1.35, col, 1.12);
+            deck.position.set(0, 0.32, 0);
+            const bar = cyl(0.05, 0.05, 1.05, 8, '#1e293b', 1.1);
+            bar.position.set(0, 0.85, 0.55);
+            const riderBody = box(0.52, 0.72, 0.35, isScooter ? '#f97316' : '#ec4899', 1.08);
+            riderBody.position.set(0, 1.08, -0.1);
+            const head = sphere(0.24, 10, '#fde68a', 1.1);
+            head.position.set(0, 1.62, -0.05);
+            const helmet = sphere(0.26, 10, col, 1.08);
+            helmet.scale.set(1, 0.65, 1.05);
+            helmet.position.set(0, 1.72, -0.05);
+            g.add(deck, bar, riderBody, head, helmet);
+        } else {
+            // car, taxi, uber
+            width = 2.3; height = 1.68; length = 4.2; roofY = 1.68;
+            const bodyCol = type === 'taxi' ? '#f8fafc' : (type === 'uber' ? '#18181b' : (color || '#ef4444'));
+            addWheels([-1.25, 1.25], 1.06, 0.42);
+            const lower = box(2.2, 0.72, 4.1, bodyCol, 1.06);
+            lower.position.set(0, 0.72, 0);
+            const cabin = box(1.9, 0.68, 2.2, bodyCol, 1.06);
+            cabin.position.set(0, 1.36, -0.15);
+            const windows = box(1.95, 0.46, 1.85, '#93c5fd', 0);
+            windows.position.set(0, 1.38, -0.15);
+            // Headlights & Taillights
+            const hlL = box(0.36, 0.22, 0.1, '#fef08a', 0, { emissive: 0xfef08a, emissiveIntensity: 0.9 });
+            hlL.position.set(-0.72, 0.78, 2.06);
+            const hlR = hlL.clone(); hlR.position.x = 0.72;
+            const tlL = box(0.42, 0.22, 0.1, '#ef4444', 0, { emissive: 0xef4444, emissiveIntensity: 0.9 });
+            tlL.position.set(-0.72, 0.78, -2.06);
+            const tlR = tlL.clone(); tlR.position.x = 0.72;
+            g.add(lower, cabin, windows, hlL, hlR, tlL, tlR);
+
+            if (type === 'taxi') {
+                const sign = box(0.75, 0.24, 0.32, '#facc15', 1.1, { emissive: 0xfacc15, emissiveIntensity: 0.4 });
+                sign.position.set(0, 1.82, 0.0);
+                g.add(sign);
+            } else if (type === 'uber') {
+                const badge = box(0.32, 0.22, 0.08, '#38bdf8', 0, { emissive: 0x38bdf8, emissiveIntensity: 0.9 });
+                badge.position.set(0.55, 1.32, 0.96);
+                g.add(badge);
+            }
+        }
+
+        // Bright arrow badge on roof hinting "Jump on roof!" + Blinkers & Brake Lights for dynamic traffic AI!
+        if (!['cyclist', 'escooter'].includes(type)) {
+            const roofPad = box(1.1, 0.05, 1.1, '#facc15', 1.08);
+            roofPad.position.set(0, roofY + 0.04, -0.15);
+            g.add(roofPad);
+
+            // Turn signal blinkers (left/right, visible from behind & front!)
+            const blinkGeo = new THREE.BoxGeometry(0.24, 0.22, 0.24);
+            const blinkL = new THREE.Mesh(
+                blinkGeo,
+                new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+            );
+            blinkL.position.set(width * 0.48, 0.78, -length * 0.47);
+            blinkL.visible = false;
+            blinkL.name = 'blinkL';
+
+            const blinkR = new THREE.Mesh(
+                blinkGeo,
+                new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+            );
+            blinkR.position.set(-width * 0.48, 0.78, -length * 0.47);
+            blinkR.visible = false;
+            blinkR.name = 'blinkR';
+
+            // Glowing red brake light bar on rear
+            const brakeBar = new THREE.Mesh(
+                new THREE.BoxGeometry(width * 0.72, 0.18, 0.14),
+                new THREE.MeshBasicMaterial({ color: 0xff1e1e })
+            );
+            brakeBar.position.set(0, 0.80, -length * 0.49);
+            brakeBar.visible = false;
+            brakeBar.name = 'brakeBar';
+
+            g.add(blinkL, blinkR, brakeBar);
+        }
+
+        g.userData = { width, height, length, roofY };
+        return g;
+    }
+
+    // ==================== ANIMALS & FLYING OBJECTS ====================
+    function createAnimalOrHazard(type) {
+        const g = new THREE.Group();
+        let radius = 0.9;
+
+        if (type === 'wasp') {
+            const body = sphere(0.45, 10, '#facc15', 1.1);
+            body.scale.set(0.85, 0.85, 1.45);
+            const stripe1 = cyl(0.39, 0.39, 0.16, 10, '#111111', 0);
+            stripe1.rotation.x = Math.PI / 2;
+            stripe1.position.z = 0.1;
+            const stripe2 = stripe1.clone();
+            stripe2.position.z = -0.22;
+            const wingL = box(0.75, 0.05, 0.32, '#e0f2fe', 0, { transparent: true, opacity: 0.78 });
+            wingL.position.set(-0.5, 0.3, 0);
+            wingL.name = 'wingL';
+            const wingR = wingL.clone();
+            wingR.position.x = 0.5;
+            wingR.name = 'wingR';
+            g.add(body, stripe1, stripe2, wingL, wingR);
+            radius = 0.85;
+        } else if (type === 'bird' || type === 'pigeon' || type === 'pelican') {
+            const isPelican = type === 'pelican';
+            const isPigeon = type === 'pigeon';
+            const sc = isPelican ? 1.45 : 1.0;
+            const col = isPelican ? '#f8fafc' : (isPigeon ? '#94a3b8' : '#b45309');
+            const body = sphere(0.42 * sc, 10, col, 1.1);
+            body.scale.set(0.9, 0.85, 1.35);
+            const beak = cone(0.16 * sc, (isPelican ? 0.85 : 0.4) * sc, 8, '#f97316', 1.1);
+            beak.rotation.x = Math.PI / 2;
+            beak.position.set(0, 0.02, 0.65 * sc);
+            const wingL = box(0.95 * sc, 0.08 * sc, 0.45 * sc, col, 1.1);
+            wingL.position.set(-0.68 * sc, 0.1, 0);
+            wingL.name = 'wingL';
+            const wingR = wingL.clone();
+            wingR.position.x = 0.68 * sc;
+            wingR.name = 'wingR';
+            g.add(body, beak, wingL, wingR);
+            radius = 0.9 * sc;
+        } else if (type === 'bat') {
+            const body = sphere(0.38, 10, '#4c1d95', 1.12);
+            const earL = cone(0.12, 0.32, 6, '#4c1d95', 1.1);
+            earL.position.set(-0.18, 0.42, 0);
+            const earR = earL.clone(); earR.position.x = 0.18;
+            const wingL = box(1.1, 0.06, 0.52, '#312e81', 1.1);
+            wingL.position.set(-0.7, 0.08, 0);
+            wingL.name = 'wingL';
+            const wingR = wingL.clone(); wingR.position.x = 0.7; wingR.name = 'wingR';
+            const eyeL = sphere(0.07, 6, '#facc15', 0, { emissive: 0xfacc15, emissiveIntensity: 0.9 });
+            eyeL.position.set(-0.14, 0.1, 0.34);
+            const eyeR = eyeL.clone(); eyeR.position.x = 0.14;
+            g.add(body, earL, earR, wingL, wingR, eyeL, eyeR);
+            radius = 0.95;
+        } else if (type === 'monkey') {
+            const body = sphere(0.45, 10, '#92400e', 1.1);
+            const head = sphere(0.36, 10, '#92400e', 1.1);
+            head.position.set(0, 0.56, 0.08);
+            const face = sphere(0.26, 8, '#fde68a', 0);
+            face.position.set(0, 0.54, 0.24);
+            const earL = sphere(0.14, 8, '#92400e', 1.12);
+            earL.position.set(-0.36, 0.60, 0.06);
+            const earR = earL.clone(); earR.position.x = 0.36;
+            const tail = cyl(0.06, 0.06, 0.9, 6, '#78350f', 1.1);
+            tail.position.set(0, 0.1, -0.5);
+            tail.rotation.x = -0.8;
+            g.add(body, head, face, earL, earR, tail);
+            radius = 0.95;
+        } else if (type === 'shark') {
+            const body = cone(0.55, 2.2, 10, '#64748b', 1.08);
+            body.rotation.x = Math.PI / 2;
+            const fin = box(0.12, 0.75, 0.55, '#475569', 1.1);
+            fin.position.set(0, 0.58, -0.1);
+            fin.rotation.x = -0.35;
+            const belly = sphere(0.42, 8, '#f8fafc', 0);
+            belly.scale.set(0.85, 0.55, 1.8);
+            belly.position.set(0, -0.22, 0);
+            g.add(body, fin, belly);
+            radius = 1.1;
+        } else if (type === 'meteorite' || type === 'falling_rock') {
+            const isMet = type === 'meteorite';
+            // Rock core rotates independently so the fiery comet tail always trails cleanly behind!
+            const rock = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(isMet ? 0.92 : 0.85, 0),
+                T().toonMaterial(isMet ? '#4b5563' : '#57534e', {
+                    emissive: isMet ? 0xff4500 : 0x000000,
+                    emissiveIntensity: isMet ? 0.65 : 0
+                })
+            );
+            rock.scale.set(1.1, 0.9, 1.0);
+            rock.castShadow = true;
+            rock.name = 'rockCore';
+            T().addOutline(rock, 1.09);
+            g.add(rock);
+
+            if (isMet) {
+                // Multi-layered blazing orange/red/yellow comet tail aligned along +Y (oriented opposite flight vel)
+                const tailGroup = new THREE.Group();
+                tailGroup.name = 'meteorTail';
+
+                const outerFlame = cone(0.95, 5.2, 10, '#ef4444', 0, {
+                    transparent: true,
+                    opacity: 0.72,
+                    emissive: 0xff3300,
+                    emissiveIntensity: 0.95
+                });
+                outerFlame.position.y = 2.6;
+                tailGroup.add(outerFlame);
+
+                const midFlame = cone(0.68, 3.8, 10, '#f97316', 0, {
+                    transparent: true,
+                    opacity: 0.85,
+                    emissive: 0xf97316,
+                    emissiveIntensity: 1.0
+                });
+                midFlame.position.y = 1.9;
+                tailGroup.add(midFlame);
+
+                const coreFlame = cone(0.42, 2.2, 8, '#fef08a', 0, {
+                    transparent: true,
+                    opacity: 0.95,
+                    emissive: 0xfef08a,
+                    emissiveIntensity: 1.0
+                });
+                coreFlame.position.y = 1.1;
+                tailGroup.add(coreFlame);
+
+                g.add(tailGroup);
+            }
+            radius = 1.08;
+        } else if (type === 'soccer_ball') {
+            // Crisp procedural cartoon soccer ball texture (zero protruding artifacts!)
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 256, 128);
+            ctx.fillStyle = '#111111';
+            const pts = [[32, 32], [96, 32], [160, 32], [224, 32], [64, 92], [128, 92], [192, 92], [0, 92], [256, 92]];
+            pts.forEach(([px, py]) => {
+                ctx.beginPath();
+                for (let k = 0; k < 5; k++) {
+                    const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+                    const rx = px + Math.cos(a) * 16;
+                    const ry = py + Math.sin(a) * 16;
+                    if (k === 0) ctx.moveTo(rx, ry);
+                    else ctx.lineTo(rx, ry);
+                }
+                ctx.closePath();
+                ctx.fill();
+            });
+            const ballTex = new THREE.CanvasTexture(c);
+            const ball = sphere(0.56, 16, '#ffffff', 1.09, { map: ballTex });
+            g.add(ball);
+            radius = 0.72;
+        } else if (type === 'striker' || type === 'goalkeeper') {
+            const isGK = type === 'goalkeeper';
+            const jersey = isGK ? '#facc15' : '#ef4444';
+            const torso = box(0.68, 0.85, 0.42, jersey, 1.08);
+            torso.position.y = 1.15;
+            const shorts = box(0.64, 0.35, 0.40, '#1e3a8a', 1.08);
+            shorts.position.y = 0.62;
+            const head = sphere(0.32, 10, '#fde68a', 1.1);
+            head.position.y = 1.85;
+            const legL = cyl(0.11, 0.1, 0.55, 8, '#fde68a', 1.1);
+            legL.position.set(-0.18, 0.28, 0);
+            const legR = legL.clone(); legR.position.x = 0.18;
+            g.add(torso, shorts, head, legL, legR);
+            if (isGK) {
+                const gloveL = sphere(0.18, 8, '#22c55e', 1.15);
+                gloveL.position.set(-0.62, 1.35, 0.15);
+                const gloveR = gloveL.clone(); gloveR.position.x = 0.62;
+                g.add(gloveL, gloveR);
+            }
+            radius = 0.95;
+        } else if (type === 'soccer_goal') {
+            // Huge ride-through 3D football goal across the road!
+            const postMat = T().toonMaterial('#ffffff');
+            const w = 6.2, h = 3.6, d = 1.8;
+            const leftPost = cyl(0.13, 0.13, h, 8, '#ffffff', 1.15);
+            leftPost.position.set(-w / 2, h / 2, 0);
+            const rightPost = leftPost.clone();
+            rightPost.position.x = w / 2;
+            const crossbar = cyl(0.13, 0.13, w + 0.26, 8, '#ffffff', 1.15);
+            crossbar.rotation.z = Math.PI / 2;
+            crossbar.position.set(0, h, 0);
+            // Back net frame (translucent mesh so player can ride right through!)
+            const net = new THREE.Mesh(
+                new THREE.BoxGeometry(w, h, d),
+                new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.45 })
+            );
+            net.position.set(0, h / 2, d / 2);
+            g.add(leftPost, rightPost, crossbar, net);
+            radius = 3.1;
+        }
+
+        g.userData = { radius };
+        return g;
+    }
+
+    // ==================== SOAP BUBBLE (CAUGHT ANIMAL!) ====================
+    function createSoapBubble() {
+        const g = new THREE.Group();
+        const bub = new THREE.Mesh(
+            new THREE.SphereGeometry(0.85, 16, 16),
+            new THREE.MeshToonMaterial({
+                color: 0x7dd3fc,
+                transparent: true,
+                opacity: 0.55,
+                emissive: 0xf472b6,
+                emissiveIntensity: 0.25
+            })
+        );
+        const hi = new THREE.Mesh(
+            new THREE.SphereGeometry(0.22, 8, 8),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        hi.position.set(-0.32, 0.34, 0.58);
+        g.add(bub, hi);
+        return g;
+    }
+
+    // ==================== ROAD OBSTACLES ====================
+    function createRoadObstacle(type, width, height, color) {
+        const g = new THREE.Group();
+
+        if (type === 'ramp') {
+            // Wedge launch ramp with bright yellow/black racing chevrons!
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0);
+            shape.lineTo(3.6, 0);
+            shape.lineTo(3.6, 1.35);
+            shape.closePath();
+            const extrude = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false });
+            extrude.translate(-1.8, 0, -width / 2);
+            extrude.rotateY(-Math.PI / 2);
+            const m = new THREE.Mesh(extrude, T().toonMaterial(color || '#facc15'));
+            m.castShadow = true;
+            m.receiveShadow = true;
+            T().addEdgeInk(m);
+            g.add(m);
+            g.userData = { width, height: 1.35, length: 3.6 };
+        } else if (type === 'round') {
+            // Giant cartoon boulder or tree log
+            const m = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(height * 0.65, 1),
+                T().toonMaterial(color || '#64748b')
+            );
+            m.scale.set(width / (height * 1.1), 0.9, 1.0);
+            m.position.y = height * 0.52;
+            m.castShadow = true;
+            T().addOutline(m, 1.07);
+            g.add(m);
+            g.userData = { width, height, length: height * 1.1 };
+        } else if (type === 'ice_block') {
+            const m = box(width, height, 1.7, color || '#7dd3fc', 1.07, { transparent: true, opacity: 0.88 });
+            m.position.y = height / 2;
+            g.add(m);
+            g.userData = { width, height, length: 1.7 };
+        } else if (type === 'crater') {
+            const isFresh = (color === 'fresh');
+            // Raised jagged cartoon crater rim
+            const ring = new THREE.Mesh(
+                new THREE.TorusGeometry(width * 0.46, 0.42, 8, 14),
+                T().toonMaterial(isFresh ? '#4b5563' : '#64748b', {
+                    emissive: isFresh ? 0xff4500 : 0x000000,
+                    emissiveIntensity: isFresh ? 0.55 : 0
+                })
+            );
+            ring.rotation.x = Math.PI / 2;
+            ring.scale.set(1, 1, 0.72);
+            ring.position.y = 0.24;
+            T().addOutline(ring, 1.09);
+
+            // Deep dark crater pit (with glowing magma center for freshly blasted meteorite craters!)
+            const hole = new THREE.Mesh(
+                new THREE.CircleGeometry(width * 0.44, 16),
+                new THREE.MeshBasicMaterial({ color: isFresh ? 0x1c0a05 : 0x090d16 })
+            );
+            hole.rotation.x = -Math.PI / 2;
+            hole.position.y = 0.11;
+            g.add(ring, hole);
+
+            if (isFresh) {
+                const emberCore = new THREE.Mesh(
+                    new THREE.CircleGeometry(width * 0.22, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xf97316 })
+                );
+                emberCore.rotation.x = -Math.PI / 2;
+                emberCore.position.y = 0.13;
+                g.add(emberCore);
+            }
+            g.userData = { width, height: 0.48, length: width };
+        } else if (type === 'mud' || type === 'poop_splat') {
+            const isPoop = type === 'poop_splat';
+            const puddle = new THREE.Mesh(
+                new THREE.CylinderGeometry(width * 0.5, width * 0.55, 0.12, 12),
+                T().toonMaterial(isPoop ? '#f1f5f9' : '#451a03')
+            );
+            puddle.position.y = 0.06;
+            T().addOutline(puddle, 1.06);
+            g.add(puddle);
+            g.userData = { width, height: 0.15, length: width };
+        } else if (type === 'chasm' || type === 'water') {
+            const isWater = type === 'water';
+            const len = Math.max(4.5, width);
+            const strip = new THREE.Mesh(
+                new THREE.BoxGeometry(11.6, 0.25, len),
+                T().toonMaterial(isWater ? '#06b6d4' : '#f97316', {
+                    emissive: isWater ? 0x0284c7 : 0xea580c,
+                    emissiveIntensity: isWater ? 0.25 : 0.85
+                })
+            );
+            strip.position.y = 0.04;
+            g.add(strip);
+            // Warning stripes on edges
+            const warnL = box(11.6, 0.16, 0.45, '#facc15', 1.04);
+            warnL.position.set(0, 0.12, -len / 2);
+            const warnR = warnL.clone();
+            warnR.position.z = len / 2;
+            g.add(warnL, warnR);
+            g.userData = { width: 11.4, height: 0.2, length: len };
+        } else if (type === 'liana_bridge') {
+            // Wooden plank bridge with vine ropes over jungle chasm!
+            const len = Math.max(7.0, width);
+            const planks = Math.floor(len / 0.9);
+            for (let i = 0; i < planks; i++) {
+                const pz = -len / 2 + (i + 0.5) * (len / planks);
+                const plank = box(6.8, 0.24, 0.72, '#a16207', 1.06);
+                plank.position.set(0, 0.18, pz);
+                g.add(plank);
+            }
+            // Vine side railings
+            [-3.5, 3.5].forEach((rx) => {
+                const rope = cyl(0.12, 0.12, len, 8, '#16a34a', 1.12);
+                rope.rotation.x = Math.PI / 2;
+                rope.position.set(rx, 1.05, 0);
+                g.add(rope);
+            });
+            g.userData = { width: 7.0, height: 0.25, length: len };
+        } else {
+            // Standard wooden/stone block
+            const m = box(width, height, 1.5, color || '#b45309', 1.07);
+            m.position.y = height / 2;
+            g.add(m);
+            g.userData = { width, height, length: 1.5 };
+        }
+
+        return g;
+    }
+
+    // ==================== FINISH LINE ARCH ====================
+    function createFinishArch() {
+        const g = new THREE.Group();
+        const pillarL = cyl(0.35, 0.42, 7.5, 10, '#ef4444', 1.08);
+        pillarL.position.set(-6.2, 3.75, 0);
+        const pillarR = pillarL.clone();
+        pillarR.position.x = 6.2;
+
+        const banner = new THREE.Mesh(
+            new THREE.BoxGeometry(13.2, 1.6, 0.45),
+            new THREE.MeshBasicMaterial({ map: T().getCheckerTexture() })
+        );
+        banner.position.set(0, 6.7, 0);
+        T().addOutline(banner, 1.04);
+
+        // Festive balloons on top
+        ['#facc15', '#22c55e', '#38bdf8', '#f472b6'].forEach((c, i) => {
+            const b = sphere(0.75, 10, c, 1.08);
+            b.position.set(-4.5 + i * 3.0, 8.3, 0);
+            g.add(b);
+        });
+
+        g.add(pillarL, pillarR, banner);
+        return g;
+    }
+
+    // ==================== SCENERY PROPS FOR ALL 8 WORLDS ====================
+    function createTree(style = 'forest') {
+        const g = new THREE.Group();
+        if (style === 'palm') {
+            const trunk = cyl(0.28, 0.44, 6.5, 8, '#a16207', 1.08);
+            trunk.position.y = 3.2;
+            trunk.rotation.z = (Math.random() - 0.5) * 0.22;
+            g.add(trunk);
+            for (let i = 0; i < 6; i++) {
+                const leaf = box(0.7, 0.14, 3.4, '#22c55e', 1.08);
+                const ang = (i / 6) * Math.PI * 2;
+                leaf.position.set(Math.sin(ang) * 1.5, 6.3, Math.cos(ang) * 1.5);
+                leaf.rotation.y = ang;
+                leaf.rotation.x = 0.32;
+                g.add(leaf);
+            }
+        } else if (style === 'snow') {
+            const trunk = cyl(0.32, 0.42, 2.2, 8, '#78350f', 1.08);
+            trunk.position.y = 1.1;
+            const c1 = cone(2.2, 3.6, 8, '#1e3a5f', 1.06);
+            c1.position.y = 3.6;
+            const c2 = cone(1.7, 3.0, 8, '#f8fafc', 1.06);
+            c2.position.y = 5.4;
+            g.add(trunk, c1, c2);
+        } else {
+            const isJungle = style === 'jungle';
+            const trunk = cyl(0.35, 0.5, isJungle ? 5.2 : 3.0, 8, '#78350f', 1.08);
+            trunk.position.y = isJungle ? 2.6 : 1.5;
+            const crownCol = isJungle ? '#15803d' : '#22c55e';
+            const crown = sphere(isJungle ? 2.6 : 1.9, 10, crownCol, 1.07);
+            crown.position.y = isJungle ? 5.8 : 3.9;
+            const crown2 = sphere(isJungle ? 1.8 : 1.3, 8, '#4ade80', 1.07);
+            crown2.position.set(0.9, isJungle ? 4.8 : 3.2, 0.6);
+            g.add(trunk, crown, crown2);
+        }
+        return g;
+    }
+
+    function createBuilding(paris = false) {
+        const g = new THREE.Group();
+        const h = paris ? (10 + Math.random() * 8) : (5 + Math.random() * 4);
+        const w = paris ? 6.5 : 5.0;
+        const d = paris ? 6.5 : 5.0;
+        const wallCol = paris ? '#f5ebe0' : '#e2e8f0';
+        const roofCol = paris ? '#475569' : '#dc2626';
+
+        const wall = box(w, h, d, wallCol, 1.04);
+        wall.position.y = h / 2;
+        g.add(wall);
+
+        if (paris) {
+            // Mansard roof
+            const roof = cyl(w * 0.45, w * 0.72, 2.5, 4, roofCol, 1.05);
+            roof.rotation.y = Math.PI / 4;
+            roof.position.y = h + 1.25;
+            g.add(roof);
+        } else {
+            const roof = cone(w * 0.78, 3.2, 4, roofCol, 1.05);
+            roof.rotation.y = Math.PI / 4;
+            roof.position.y = h + 1.6;
+            g.add(roof);
+        }
+
+        // Cute glowing windows
+        const winMat = new THREE.MeshBasicMaterial({ color: paris ? '#fef08a' : '#38bdf8' });
+        const rows = Math.floor(h / 2.6);
+        for (let r = 0; r < rows; r++) {
+            [-1.3, 1.3].forEach((wx) => {
+                const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, d + 0.12), winMat);
+                win.position.set(wx, 2.0 + r * 2.5, 0);
+                g.add(win);
+            });
+        }
+        return g;
+    }
+
+    function createMountain(color = '#64748b', snowCap = false) {
+        const g = new THREE.Group();
+        const h = 16 + Math.random() * 14;
+        const r = 10 + Math.random() * 8;
+        const m = cone(r, h, 7, color, 1.04);
+        m.position.y = h / 2 - 1;
+        g.add(m);
+        if (snowCap) {
+            const cap = cone(r * 0.36, h * 0.35, 7, '#ffffff', 1.05);
+            cap.position.y = h * 0.82 - 1;
+            g.add(cap);
+        }
+        return g;
+    }
+
+    function createEiffelTower() {
+        const g = new THREE.Group();
+        const col = '#5c4b42';
+        // 4 curved-style legs
+        [[-7, -7], [7, -7], [-7, 7], [7, 7]].forEach(([x, z]) => {
+            const leg = box(3.2, 24, 3.2, col, 1.05);
+            leg.position.set(x * 0.65, 11, z * 0.65);
+            leg.rotation.z = x > 0 ? 0.22 : -0.22;
+            leg.rotation.x = z > 0 ? -0.22 : 0.22;
+            g.add(leg);
+        });
+        const deck1 = box(14, 1.8, 14, '#3f342e', 1.04);
+        deck1.position.y = 20;
+        const mid = cone(6.8, 32, 4, col, 1.04);
+        mid.rotation.y = Math.PI / 4;
+        mid.position.y = 36;
+        const deck2 = box(8, 1.6, 8, '#3f342e', 1.05);
+        deck2.position.y = 35;
+        const spire = cyl(0.3, 1.6, 22, 6, col, 1.05);
+        spire.position.y = 58;
+        const beacon = sphere(1.4, 10, '#fef08a', 0, { emissive: 0xfef08a, emissiveIntensity: 1.0 });
+        beacon.position.y = 70;
+        g.add(deck1, mid, deck2, spire, beacon);
+        return g;
+    }
+
+    function createCaveArch() {
+        const g = new THREE.Group();
+        const arch = new THREE.Mesh(
+            new THREE.TorusGeometry(11.5, 2.6, 8, 14, Math.PI),
+            T().toonMaterial('#27272a')
+        );
+        arch.position.y = -0.5;
+        T().addOutline(arch, 1.04);
+        g.add(arch);
+
+        // Hanging stalactites + glowing obsidian crystal
+        [-5, 0, 5].forEach((sx) => {
+            const st = cone(0.65, 2.5 + Math.random() * 1.5, 6, '#3f3f46', 1.08);
+            st.rotation.x = Math.PI;
+            st.position.set(sx, 9.8 - Math.abs(sx) * 0.35, 0);
+            g.add(st);
+        });
+        const crystal = cone(0.55, 2.0, 5, '#a855f7', 1.08, { emissive: 0x9333ea, emissiveIntensity: 0.7 });
+        crystal.position.set((Math.random() > 0.5 ? 1 : -1) * 8.2, 1.2, 0);
+        g.add(crystal);
+        return g;
+    }
+
+    function createStadiumStand(side = 1) {
+        const g = new THREE.Group();
+
+        // Advertising board facing the road with werbung.png!
+        const adBoard = new THREE.Mesh(
+            new THREE.BoxGeometry(0.45, 1.85, 16.0),
+            new THREE.MeshBasicMaterial({ map: getAdTexture() })
+        );
+        adBoard.position.set(-side * 0.1, 0.95, 0);
+        T().addOutline(adBoard, 1.03);
+        g.add(adBoard);
+
+        // 3 Stepped Bleacher Tiers (open toward the pitch so fans are clearly visible!)
+        const tierColors = ['#334155', '#1e293b', '#0f172a'];
+        const fans = [];
+        const fanColors = ['#ef4444', '#ffffff', '#38bdf8', '#facc15', '#22c55e', '#f472b6'];
+
+        for (let row = 0; row < 3; row++) {
+            const tierH = 1.9 + row * 1.85;
+            const tierX = side * (1.5 + row * 2.1);
+            const tier = box(2.1, tierH, 16.2, tierColors[row], 1.04);
+            tier.position.set(tierX, tierH / 2, 0);
+            g.add(tier);
+
+            // Bright bench stripe along front edge of each tier
+            const bench = box(0.35, 0.25, 16.0, '#cbd5e1', 0);
+            bench.position.set(tierX - side * 0.85, tierH + 0.12, 0);
+            g.add(bench);
+
+            // Animated cheering cartoon fans sitting ON TOP of each bleacher row!
+            for (let col = 0; col < 7; col++) {
+                const c = fanColors[(row * 5 + col * 3) % fanColors.length];
+                const fan = new THREE.Group();
+                const torso = cyl(0.36, 0.42, 0.75, 8, c, 1.12);
+                torso.position.y = 0.38;
+                const head = sphere(0.32, 8, '#fde68a', 1.14);
+                head.position.y = 0.98;
+                fan.add(torso, head);
+
+                const fy = tierH + 0.15;
+                const fz = -6.6 + col * 2.2;
+                fan.position.set(tierX - side * 0.2, fy, fz);
+                fan.userData = { baseY: fy, phase: col * 0.65 + row * 0.45 };
+                g.add(fan);
+                fans.push(fan);
+            }
+        }
+
+        // Back wall & roof canopy behind top tier
+        const backWall = box(0.6, 8.8, 16.4, '#1e293b', 1.03);
+        backWall.position.set(side * 6.9, 4.4, 0);
+        const canopy = box(7.4, 0.45, 16.6, '#475569', 1.03);
+        canopy.position.set(side * 3.6, 8.8, 0);
+        canopy.rotation.z = side * 0.12;
+        g.add(backWall, canopy);
+
+        // Floodlight pole
+        const pole = cyl(0.24, 0.30, 15, 8, '#cbd5e1', 1.08);
+        pole.position.set(side * 6.5, 7.5, 0);
+        const lampHead = box(1.3, 1.5, 3.4, '#ffffff', 1.06, { emissive: 0xfef9c3, emissiveIntensity: 0.95 });
+        lampHead.position.set(side * 5.6, 15.0, 0);
+        g.add(pole, lampHead);
+
+        g.userData = { fans };
+        return g;
+    }
+
+    return {
+        createPlayerRig,
+        createBeanCharacter,
+        createVehicle,
+        createAnimalOrHazard,
+        createSoapBubble,
+        createRoadObstacle,
+        createFinishArch,
+        createTree,
+        createBuilding,
+        createMountain,
+        createEiffelTower,
+        createCaveArch,
+        createStadiumStand
+    };
+})();

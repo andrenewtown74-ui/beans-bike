@@ -3,83 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='40' ry='25' fill='%238B4513' transform='rotate(-20 50 50)'/></svg>" type="image/svg+xml">
-    <title>Bohnen-Bike</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='38' ry='24' fill='%23ffffff' stroke='%23000000' stroke-width='8' transform='rotate(-20 50 50)'/></svg>" type="image/svg+xml">
+    <title>Bohnen-Bike 3D — Cartoon Edition</title>
+    <link rel="stylesheet" href="style3d.css">
 </head>
 <body>
     <div id="game-container">
-        <canvas id="gameCanvas"></canvas>
+        <div id="viewport-3d"></div>
+
+        <!-- In-Game Cartoon HUD -->
+        <div id="hud" class="hidden">
+            <div class="hud-left">
+                <div class="hud-pill hud-score">
+                    <span class="hud-label">PUNKTE</span>
+                    <span id="hud-score-val" class="hud-value">0</span>
+                </div>
+                <div class="hud-pill hud-level">
+                    <span class="hud-label">LEVEL</span>
+                    <span id="hud-level-val" class="hud-value">1 / 8 — Wald</span>
+                </div>
+                <div class="hud-pill hud-lives" id="hud-lives-val">❤️❤️❤️❤️❤️</div>
+            </div>
+
+            <div class="hud-center">
+                <div class="progress-track">
+                    <div id="hud-progress-fill" class="progress-fill"></div>
+                    <div id="hud-progress-bean" class="progress-bean">🚲</div>
+                </div>
+                <div id="hud-combo" class="hud-combo hidden">🫧 +50</div>
+            </div>
+
+            <div class="hud-right">
+                <div class="hud-pill hud-speed">
+                    <span class="hud-label">KM/H</span>
+                    <span id="hud-speed-val" class="hud-value">24</span>
+                </div>
+                <button id="camera-btn" class="hud-btn" title="Kamera wechseln (C)">📷 Cam</button>
+                <button id="pause-btn" class="hud-btn">Pause</button>
+                <button id="headlight-btn" class="hud-btn">Licht: AUS</button>
+                <button id="fullscreen-btn" class="hud-btn">Vollbild</button>
+            </div>
+        </div>
+
+        <!-- Floating Event Banner (Crash, Level Complete, Super-Jump, Warning) -->
+        <div id="banner-box" class="hidden">
+            <div id="banner-title"></div>
+            <div id="banner-sub"></div>
+        </div>
+
+        <!-- Rear-Mirror Lane Warnings for Vehicles Approaching From Behind -->
+        <div id="rear-warnings" class="hidden">
+            <div id="rear-warn-left" class="rear-warn hidden">⚠️ VON HINTEN</div>
+            <div id="rear-warn-center" class="rear-warn hidden">⚠️ VON HINTEN</div>
+            <div id="rear-warn-right" class="rear-warn hidden">⚠️ VON HINTEN</div>
+        </div>
+
         <div id="msg-box" class="hidden"></div>
+
+        <!-- Main Menu / Overlay UI -->
         <div id="ui-layer">
-            <h1 id="title">Bohnen-Bike</h1>
-            
-            <p id="instruction" class="hidden"></p>            
-            
-            <div id="start-menu-buttons">
-                <button id="btn-start-game" class="menu-btn">Spiel Starten</button>
-                <button id="btn-toggle-music" class="menu-btn">Musik: AUS</button>
-                <button id="btn-show-highscores" class="menu-btn">Top 20 Highscore</button>
-                        <!-- Lightning Arcade Sektion -->
-            <div id="lightning-stats" style="margin-top: 20px; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 8px; color: #FFF; font-family: 'Courier New', Courier, monospace; border: 2px solid #f7931a;">
-                <h3 style="margin-top: 0; color: #f7931a; text-align: center; font-size: 1.2rem;">⚡ Lightning Arcade</h3>
-                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.9rem;">
-                    <div>🏆 Pott: <strong id="pot-amount" style="color: #FFD700;">...</strong> Sats</div>
-                    <div>☕ Dev-Kasse: <strong id="dev-amount" style="color: #FFD700;">...</strong> Sats</div>
-                </div>
-                
-               <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                    <button id="btn-play-pot" class="menu-btn" style="background: #f7931a; color: #000; border-color: #f7931a; font-size: 0.9rem;">
-                        ⚡ Um den Pott spielen (21 Sats)
-                    </button>
-                    <button id="btn-donate" class="menu-btn" style="background: #333; color: #fff; border-color: #f7931a; font-size: 0.9rem;">
-                        ☕ Spenden (Freiwillig)
-                    </button>
-                </div>
-            </div>
-            </div>
-        
-            <div id="keyboard-instructions">
-                <p><b>Steuerung:</b></p>
-                <p><b>A / D</b> oder <b>Pfeiltasten</b>: Bremsen / Beschleunigen</p>
-                <p><b>N</b>: Hinterrad springen | <b>M</b>: Vorderrad springen</p>
-            </div>
+            <div class="menu-card">
+                <div class="badge-3d">3D CARTOON EDITION</div>
+                <h1 id="title">BOHNEN-BIKE 3D</h1>
+                <p id="instruction" class="subtitle">Lenke, springe &amp; fang Seifenblasen durch 8 verrückte 3D-Welten!</p>
 
-            <div id="credits">
-                <p>Bohne: kiwilu</p>
-                <p>Spielidee: newtown</p>
-                <p>Musik: newtown->gemini</p>
-                <p>code: newtown->gemini</p>
-                <p>datenbank: goggle</p>
+                <div id="start-menu-buttons">
+                    <button id="btn-start-game" class="menu-btn primary-btn">▶ Spiel Starten</button>
+                    <div class="menu-row">
+                        <button id="btn-toggle-music" class="menu-btn secondary-btn">🎵 Musik: AUS</button>
+                        <button id="btn-show-highscores" class="menu-btn gold-btn">🏆 Top 20</button>
+                    </div>
+                    <div class="level-select-row">
+                        <label for="start-level-select">Start-Level:</label>
+                        <select id="start-level-select">
+                            <option value="1">1 — Wald</option>
+                            <option value="2">2 — Schnee</option>
+                            <option value="3">3 — Mond</option>
+                            <option value="4">4 — Dschungel</option>
+                            <option value="5">5 — Höhle</option>
+                            <option value="6">6 — Paris</option>
+                            <option value="7">7 — Strand</option>
+                            <option value="8">8 — Stadion</option>
+                        </select>
+                        <a href="index2d.html" class="link-2d" title="Zurück zur klassischen 2D-Version">↩ 2D-Version</a>
+                    </div>
+
+                    <!-- Lightning Arcade Sektion -->
+                    <div id="lightning-stats">
+                        <h3>⚡ Lightning Arcade</h3>
+                        <div class="lightning-row">
+                            <div>🏆 Pott: <strong id="pot-amount">...</strong> Sats</div>
+                            <div>☕ Dev-Kasse: <strong id="dev-amount">...</strong> Sats</div>
+                        </div>
+                        <div class="lightning-btns">
+                            <button id="btn-play-pot" class="menu-btn lightning-btn">⚡ Um den Pott (21 Sats)</button>
+                            <button id="btn-donate" class="menu-btn donate-btn">☕ Spenden</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="keyboard-instructions">
+                    <div><b>A / D</b> oder <b>← / →</b>: Lenken &nbsp;|&nbsp; <b>W / S</b> oder <b>↑ / ↓</b>: Gas / Bremse</div>
+                    <div><b>Leertaste</b> (oder <b>N / M</b>): Springen &nbsp;|&nbsp; <b>Shift</b>: Wheelie-Boost &nbsp;|&nbsp; <b>C</b>: Kamera &nbsp;|&nbsp; <b>1–8</b>: Level-Sprung</div>
+                </div>
+
+                <div id="credits">
+                    <span>Bohne: kiwilu</span> · <span>Idee: newtown</span> · <span>Musik: newtown→gemini</span> · <span>3D Cartoon Remake</span>
+                </div>
             </div>
         </div>
 
+        <!-- Mobile Touch Controls -->
+        <div id="touch-controls" class="hidden">
+            <div class="touch-left">
+                <button id="touch-left-btn" class="touch-pad">◀</button>
+                <button id="touch-right-btn" class="touch-pad">▶</button>
+            </div>
+            <div class="touch-right">
+                <button id="touch-brake-btn" class="touch-pad small">⬇</button>
+                <button id="touch-gas-btn" class="touch-pad small">⬆</button>
+                <button id="touch-jump-btn" class="touch-pad jump">JUMP!</button>
+            </div>
+        </div>
+
+        <!-- Top 20 Highscore Popup -->
         <div id="highscore-popup" class="hidden popup-container">
-            <h2>Top 20 Fahrer</h2>
+            <h2>🏆 Top 20 Fahrer</h2>
             <ul id="full-highscore-list">Wird geladen...</ul>
-            <button id="close-highscore-btn" class="menu-btn" style="margin-top: 15px;">Schließen</button>
+            <button id="close-highscore-btn" class="menu-btn secondary-btn">Schließen</button>
         </div>
 
+        <!-- Name Popup for Highscore -->
         <div id="name-popup" class="hidden popup-container">
-            <h2>Neuer Highscore!</h2>
-            <p>Du hast <span id="popup-score">0</span> Punkte erreicht.</p>
+            <h2>🎉 Highscore speichern!</h2>
+            <p>Du hast <span id="popup-score">0</span> Punkte erreicht!</p>
             <input type="text" id="player-name-input" placeholder="Dein Name" maxlength="15">
-            <br>
-            <button id="save-score-btn" class="menu-btn">Speichern & Hauptmenü</button>
+            <button id="save-score-btn" class="menu-btn primary-btn">Speichern &amp; Hauptmenü</button>
+            <button id="skip-score-btn" class="menu-btn secondary-btn" style="margin-top:8px;">Ohne Speichern</button>
         </div>
-        <button id="pause-btn" class="ui-button">Pause</button>
-        <button id="headlight-btn">Licht: AUS</button>
-        <button id="fullscreen-btn">Vollbild</button>
     </div>
 
+    <!-- Firebase SDK (kompatibel mit bestehender Datenbank) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-    <script src="config.js"></script>
+    <!-- Three.js UMD (funktioniert sowohl lokal via file:// als auch via HTTP) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+
+    <!-- Bestehende Audio & Lightning Module wiederverwenden -->
     <script src="audio.js"></script>
-    <script src="physics.js"></script>
-    <script src="render.js"></script>
-    <script src="lightning.js"></script> <!-- NEU HINZUGEFÜGT -->
-    <script src="game.js"></script>
+    <script src="engine3d.js"></script>
+    <script src="models3d.js"></script>
+    <script src="levels3d.js"></script>
+    <script src="game3d.js"></script>
+    <script src="lightning.js"></script>
 </body>
 </html>

@@ -1,0 +1,515 @@
+// ============================================================================
+// BOHNEN-BIKE 3D — 8 LEVEL WORLDS, DYNAMIC 3D ROAD & SCENERY
+// ============================================================================
+
+const Levels3D = (() => {
+    const ROAD_WIDTH = 12.0;
+    const HALF_ROAD = ROAD_WIDTH / 2;
+    const LANES = [-3.6, 0, 3.6];
+    const WORLD_SCALE = 0.085; // Converts 2D spawnDistance (e.g., 6000) -> 3D Z (~510m)
+
+    const LEVEL_META = {
+        1: {
+            key: 'forest',
+            name: 'Wald',
+            music: 'Sprocket_Hill_Climb.mp3',
+            theme: { skyColor: '#7dd3fc', groundColor: '#4ade80', surfaceColor: '#22c55e', sun: { active: true, color: '#FFD700' }, headlightOn: false },
+            physics: { gravity: 32, jumpVelocity: 14.5, terrainType: 'flat', amp1: 0, freq1: 0, amp2: 0, freq2: 0, levelLength: 520 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 300, type: 'car', speed: 1.5, color: '#ef4444' },
+                { id: 1, spawnDistance: 500, type: 'wasp', spawnY: 60, speed: 1.2 },
+                { id: 2, spawnDistance: 800, type: 'car', speed: 2.0, color: '#2563eb' },
+                { id: 3, spawnDistance: 1000, type: 'bird', spawnY: 40, speed: 1.5 },
+                { id: 4, spawnDistance: 1200, type: 'round', width: 40, height: 25, color: '#64748b' },
+                { id: 5, spawnDistance: 1600, type: 'car', speed: 1.8, color: '#16a34a' },
+                { id: 6, spawnDistance: 1750, type: 'wasp', spawnY: 50, speed: 1.0 },
+                { id: 7, spawnDistance: 2100, type: 'ramp', width: 40, height: 15, color: '#facc15' },
+                { id: 8, spawnDistance: 2400, type: 'car', speed: 2.2, color: '#dc2626' },
+                { id: 9, spawnDistance: 2550, type: 'bird', spawnY: 30, speed: 1.6 },
+                { id: 10, spawnDistance: 3000, type: 'round', width: 60, height: 35, color: '#64748b' },
+                { id: 11, spawnDistance: 3400, type: 'car', speed: 2.5, color: '#7c3aed' },
+                { id: 12, spawnDistance: 3550, type: 'bird', spawnY: 25, speed: 1.4 },
+                { id: 13, spawnDistance: 3900, type: 'block', width: 30, height: 20, color: '#b45309' },
+                { id: 14, spawnDistance: 4300, type: 'car', speed: 2.0, color: '#0f766e' },
+                { id: 15, spawnDistance: 4450, type: 'wasp', spawnY: 50, speed: 1.8 },
+                { id: 16, spawnDistance: 4800, type: 'ramp', width: 70, height: 30, color: '#facc15' },
+                { id: 17, spawnDistance: 5200, type: 'car', speed: 3.0, color: '#ea580c' },
+                { id: 18, spawnDistance: 5350, type: 'bird', spawnY: 30, speed: 1.6 },
+                { id: 19, spawnDistance: 5600, type: 'block', width: 30, height: 20, color: '#b45309' }
+            ]
+        },
+        2: {
+            key: 'snow',
+            name: 'Schnee',
+            music: 'Gravity_Pulls_the_Chain.mp3',
+            theme: { skyColor: '#60a5fa', groundColor: '#f1f5f9', surfaceColor: '#ffffff', sun: { active: true, color: '#fff1f2' }, headlightOn: false },
+            physics: { gravity: 32, jumpVelocity: 14.5, terrainType: 'wavy', amp1: 1.6, freq1: 0.032, amp2: 0.7, freq2: 0.075, levelLength: 520 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 400, type: 'snowcat', speed: 1.2 },
+                { id: 1, spawnDistance: 700, type: 'ice_block', width: 50, height: 20, color: '#7dd3fc' },
+                { id: 2, spawnDistance: 1000, type: 'bird', spawnY: 50, speed: 1.5 },
+                { id: 3, spawnDistance: 1300, type: 'ramp', width: 60, height: 25, color: '#38bdf8' },
+                { id: 4, spawnDistance: 1700, type: 'snowcat', speed: 1.8 },
+                { id: 5, spawnDistance: 1900, type: 'bird', spawnY: 35, speed: 1.6 },
+                { id: 6, spawnDistance: 2300, type: 'round', width: 50, height: 30, color: '#bae6fd' },
+                { id: 7, spawnDistance: 2700, type: 'snowcat', speed: 2.0 },
+                { id: 8, spawnDistance: 3000, type: 'ice_block', width: 40, height: 30, color: '#7dd3fc' },
+                { id: 9, spawnDistance: 3300, type: 'bird', spawnY: 25, speed: 1.7 },
+                { id: 10, spawnDistance: 3700, type: 'snowcat', speed: 1.5 },
+                { id: 11, spawnDistance: 4100, type: 'ramp', width: 80, height: 35, color: '#38bdf8' },
+                { id: 12, spawnDistance: 4400, type: 'ice_block', width: 60, height: 20, color: '#7dd3fc' },
+                { id: 13, spawnDistance: 4700, type: 'snowcat', speed: 2.5 },
+                { id: 14, spawnDistance: 4850, type: 'bird', spawnY: 45, speed: 1.4 },
+                { id: 15, spawnDistance: 5200, type: 'round', width: 70, height: 40, color: '#bae6fd' },
+                { id: 16, spawnDistance: 5600, type: 'snowcat', speed: 2.2 }
+            ]
+        },
+        3: {
+            key: 'moon',
+            name: 'Mond',
+            music: 'Blauer_Marmor.mp3',
+            theme: { skyColor: '#050816', groundColor: '#4b5563', surfaceColor: '#9ca3af', sun: { active: false }, headlightOn: true },
+            physics: { gravity: 15.5, jumpVelocity: 11.8, terrainType: 'wavy', amp1: 2.0, freq1: 0.025, amp2: 0.9, freq2: 0.06, levelLength: 620 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 400, type: 'rover', speed: 1.4 },
+                { id: 1, spawnDistance: 800, type: 'meteorite', speed: 2.0 },
+                { id: 2, spawnDistance: 1200, type: 'crater', width: 60, height: 20, color: '#64748b' },
+                { id: 3, spawnDistance: 1600, type: 'rover', speed: 1.9 },
+                { id: 4, spawnDistance: 1900, type: 'meteorite', speed: 2.5 },
+                { id: 5, spawnDistance: 2300, type: 'ramp', width: 50, height: 25, color: '#facc15' },
+                { id: 6, spawnDistance: 2700, type: 'rover', speed: 2.2 },
+                { id: 7, spawnDistance: 3000, type: 'meteorite', speed: 3.0 },
+                { id: 8, spawnDistance: 3300, type: 'crater', width: 80, height: 25, color: '#64748b' },
+                { id: 9, spawnDistance: 3700, type: 'rover', speed: 1.5 },
+                { id: 10, spawnDistance: 4000, type: 'meteorite', speed: 2.2 },
+                { id: 11, spawnDistance: 4400, type: 'ramp', width: 70, height: 35, color: '#facc15' },
+                { id: 12, spawnDistance: 4800, type: 'rover', speed: 2.8 },
+                { id: 13, spawnDistance: 5100, type: 'meteorite', speed: 3.5 },
+                { id: 14, spawnDistance: 5400, type: 'crater', width: 100, height: 30, color: '#64748b' },
+                { id: 15, spawnDistance: 5700, type: 'rover', speed: 2.5 }
+            ]
+        },
+        4: {
+            key: 'jungle',
+            name: 'Dschungel',
+            music: 'Jungle_Theme.mp3',
+            theme: { skyColor: '#34d399', groundColor: '#15803d', surfaceColor: '#166534', sun: { active: true, color: '#FFD700' }, headlightOn: false },
+            physics: { gravity: 32, jumpVelocity: 14.5, terrainType: 'wavy', amp1: 1.2, freq1: 0.04, amp2: 0, freq2: 0, levelLength: 520 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 500, type: 'jeep', speed: 1.6 },
+                { id: 1, spawnDistance: 800, type: 'monkey', speed: 1.2 },
+                { id: 2, spawnDistance: 1100, type: 'liana_bridge', width: 150, height: 10 },
+                { id: 3, spawnDistance: 1500, type: 'jeep', speed: 2.0 },
+                { id: 4, spawnDistance: 1700, type: 'wasp', spawnY: 40, speed: 1.5 },
+                { id: 5, spawnDistance: 2100, type: 'monkey', speed: 1.4 },
+                { id: 6, spawnDistance: 2500, type: 'jeep', speed: 1.8 },
+                { id: 7, spawnDistance: 2800, type: 'liana_bridge', width: 200, height: 15 },
+                { id: 8, spawnDistance: 3300, type: 'monkey', speed: 1.6 },
+                { id: 9, spawnDistance: 3600, type: 'jeep', speed: 2.5 },
+                { id: 10, spawnDistance: 3800, type: 'wasp', spawnY: 60, speed: 1.8 },
+                { id: 11, spawnDistance: 4200, type: 'liana_bridge', width: 120, height: 10 },
+                { id: 12, spawnDistance: 4600, type: 'jeep', speed: 2.2 },
+                { id: 13, spawnDistance: 4900, type: 'monkey', speed: 1.8 },
+                { id: 14, spawnDistance: 5300, type: 'wasp', spawnY: 50, speed: 2.0 },
+                { id: 15, spawnDistance: 5600, type: 'jeep', speed: 2.8 }
+            ]
+        },
+        5: {
+            key: 'cave',
+            name: 'Höhle',
+            music: 'Cold_Obsidian.mp3',
+            theme: { skyColor: '#0d0d14', groundColor: '#0d0d14', surfaceColor: '#3f3f46', sun: { active: false }, headlightOn: true, cave: true },
+            physics: { gravity: 32, jumpVelocity: 14.8, terrainType: 'wavy', amp1: 1.7, freq1: 0.045, amp2: 0.7, freq2: 0.08, levelLength: 620 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 400, type: 'mud', width: 120, height: 5 },
+                { id: 1, spawnDistance: 800, type: 'borer', speed: 1.2 },
+                { id: 2, spawnDistance: 1100, type: 'bat', speed: 1.5 },
+                { id: 3, spawnDistance: 1400, type: 'falling_rock', speed: 2.5 },
+                { id: 4, spawnDistance: 1800, type: 'mud', width: 180, height: 5 },
+                { id: 5, spawnDistance: 2200, type: 'borer', speed: 1.6 },
+                { id: 6, spawnDistance: 2500, type: 'bat', speed: 1.8 },
+                { id: 7, spawnDistance: 2900, type: 'falling_rock', speed: 3.0 },
+                { id: 8, spawnDistance: 3300, type: 'chasm', width: 100 },
+                { id: 9, spawnDistance: 3700, type: 'borer', speed: 2.0 },
+                { id: 10, spawnDistance: 4000, type: 'bat', speed: 2.2 },
+                { id: 11, spawnDistance: 4400, type: 'mud', width: 200, height: 5 },
+                { id: 12, spawnDistance: 4800, type: 'falling_rock', speed: 3.5 },
+                { id: 13, spawnDistance: 5200, type: 'borer', speed: 1.8 },
+                { id: 14, spawnDistance: 5600, type: 'chasm', width: 80 },
+                { id: 15, spawnDistance: 6000, type: 'bat', speed: 2.5 },
+                { id: 16, spawnDistance: 6400, type: 'falling_rock', speed: 4.0 },
+                { id: 17, spawnDistance: 6800, type: 'borer', speed: 2.5 },
+                { id: 18, spawnDistance: 7100, type: 'mud', width: 150, height: 5 }
+            ]
+        },
+        6: {
+            key: 'paris',
+            name: 'Paris',
+            music: 'Gargoyle_Flight.mp3',
+            theme: { skyColor: '#fb923c', groundColor: '#94a3b8', surfaceColor: '#cbd5e1', sun: { active: true, color: '#fef08a' }, headlightOn: false },
+            physics: { gravity: 32, jumpVelocity: 14.5, terrainType: 'flat', amp1: 0, freq1: 0, amp2: 0, freq2: 0, levelLength: 600 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 300, type: 'taxi', speed: 1.5 },
+                { id: 1, spawnDistance: 600, type: 'pigeon', spawnY: 60, speed: 1.2 },
+                { id: 2, spawnDistance: 1000, type: 'cyclist', speed: 1.8 },
+                { id: 3, spawnDistance: 1400, type: 'uber', speed: 2.2 },
+                { id: 4, spawnDistance: 1800, type: 'escooter', speed: 2.0 },
+                { id: 5, spawnDistance: 2200, type: 'pigeon', spawnY: 40, speed: 1.4 },
+                { id: 6, spawnDistance: 2700, type: 'taxi', speed: 1.7 },
+                { id: 7, spawnDistance: 3100, type: 'cyclist', speed: 1.5 },
+                { id: 8, spawnDistance: 3500, type: 'pigeon', spawnY: 70, speed: 1.6 },
+                { id: 9, spawnDistance: 4000, type: 'uber', speed: 2.5 },
+                { id: 10, spawnDistance: 4400, type: 'escooter', speed: 2.2 },
+                { id: 11, spawnDistance: 4800, type: 'taxi', speed: 2.0 },
+                { id: 12, spawnDistance: 5300, type: 'pigeon', spawnY: 50, speed: 1.3 },
+                { id: 13, spawnDistance: 5800, type: 'cyclist', speed: 2.5 },
+                { id: 14, spawnDistance: 6200, type: 'uber', speed: 2.8 },
+                { id: 15, spawnDistance: 6600, type: 'escooter', speed: 2.0 }
+            ]
+        },
+        7: {
+            key: 'beach',
+            name: 'Strand',
+            music: 'Snapping_at_the_Blue.mp3',
+            theme: { skyColor: '#38bdf8', groundColor: '#fde68a', surfaceColor: '#fcd34d', sun: { active: true, color: '#FFD700' }, headlightOn: false },
+            physics: { gravity: 32, jumpVelocity: 15.0, terrainType: 'wavy', amp1: 1.8, freq1: 0.025, amp2: 0.8, freq2: 0.055, levelLength: 660 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 300, type: 'water', width: 250 },
+                { id: 1, spawnDistance: 800, type: 'pelican', spawnY: 40, speed: 1.5 },
+                { id: 2, spawnDistance: 1300, type: 'water', width: 300 },
+                { id: 3, spawnDistance: 2500, type: 'water', width: 280 },
+                { id: 4, spawnDistance: 3000, type: 'pelican', spawnY: 60, speed: 1.7 },
+                { id: 5, spawnDistance: 4100, type: 'water', width: 350 },
+                { id: 6, spawnDistance: 5400, type: 'water', width: 250 },
+                { id: 7, spawnDistance: 5900, type: 'pelican', spawnY: 50, speed: 2.0 },
+                { id: 8, spawnDistance: 6900, type: 'water', width: 400 },
+                { id: 9, spawnDistance: 7600, type: 'pelican', spawnY: 30, speed: 2.2 }
+            ]
+        },
+        8: {
+            key: 'stadium',
+            name: 'Stadion',
+            music: 'Wucht_in_der_Mitte.mp3',
+            theme: { skyColor: '#1e3a8a', groundColor: '#16a34a', surfaceColor: '#22c55e', sun: { active: true, color: '#ffffff' }, headlightOn: false },
+            physics: { gravity: 32, jumpVelocity: 14.5, terrainType: 'flat', amp1: 0, freq1: 0, amp2: 0, freq2: 0, levelLength: 650 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 300, type: 'striker', speed: 1.2 },
+                { id: 1, spawnDistance: 450, type: 'soccer_ball', speed: 0.8 },
+                { id: 2, spawnDistance: 650, type: 'soccer_ball', speed: 0.5 },
+                { id: 3, spawnDistance: 800, type: 'soccer_goal' },
+                { id: 4, spawnDistance: 1050, type: 'goalkeeper', speed: 0 },
+                { id: 5, spawnDistance: 1200, type: 'soccer_ball', speed: 1.2 },
+                { id: 6, spawnDistance: 1700, type: 'striker', speed: 1.4 },
+                { id: 7, spawnDistance: 2100, type: 'soccer_ball', speed: 0.8 },
+                { id: 8, spawnDistance: 2400, type: 'soccer_goal' },
+                { id: 9, spawnDistance: 2800, type: 'soccer_ball', speed: 1.1 },
+                { id: 10, spawnDistance: 3200, type: 'striker', speed: 1.5 },
+                { id: 11, spawnDistance: 3700, type: 'soccer_goal' },
+                { id: 12, spawnDistance: 3900, type: 'goalkeeper', speed: 0 },
+                { id: 13, spawnDistance: 4300, type: 'soccer_ball', speed: 1.0 },
+                { id: 14, spawnDistance: 5000, type: 'soccer_goal' },
+                { id: 15, spawnDistance: 5300, type: 'striker', speed: 1.6 },
+                { id: 16, spawnDistance: 6200, type: 'soccer_ball', speed: 1.2 },
+                { id: 17, spawnDistance: 6800, type: 'soccer_ball', speed: 1.5 },
+                { id: 18, spawnDistance: 7100, type: 'soccer_goal' }
+            ]
+        }
+    };
+
+    let activeConfig = LEVEL_META[1];
+    let worldGroup = null;
+    let roadMesh = null;
+    let groundMesh = null;
+    let oceanMesh = null;
+    let sceneryItems = [];
+    let stadiumFans = [];
+    let eiffelRef = null;
+    let finishArch = null;
+
+    const ROAD_LEN = 230;
+    const ROAD_SEGS = 90;
+
+    function getTerrainHeight(z) {
+        const p = activeConfig.physics;
+        if (p.terrainType !== 'wavy') return 0;
+        return (
+            Math.sin(z * p.freq1) * p.amp1 +
+            Math.cos(z * p.freq2) * p.amp2
+        );
+    }
+
+    function getTerrainSlope(z) {
+        const eps = 0.5;
+        return (getTerrainHeight(z + eps) - getTerrainHeight(z - eps)) / (2 * eps);
+    }
+
+    async function loadLevel(levelNum) {
+        const clamped = Math.max(1, Math.min(8, levelNum));
+        const meta = JSON.parse(JSON.stringify(LEVEL_META[clamped]));
+
+        // Try loading live JSON files from repo (works on HTTP server), fallback cleanly if file://
+        let objects = meta.fallbackObjects;
+        try {
+            const [resLvl, resDes] = await Promise.all([
+                fetch(`level${clamped}.json`),
+                fetch(`design_level_${clamped}.json`)
+            ]);
+            if (resLvl.ok) {
+                const parsed = await resLvl.json();
+                if (Array.isArray(parsed) && parsed.length > 0) objects = parsed;
+            }
+            if (resDes.ok) {
+                const des = await resDes.json();
+                if (des.theme && des.theme.music) meta.music = des.theme.music;
+                if (des.physics && des.physics.levelDistance) {
+                    meta.physics.levelLength = Math.round(des.physics.levelDistance * WORLD_SCALE);
+                }
+            }
+        } catch (e) {
+            // Running directly via file:// — built-in fallback data matches the JSONs!
+        }
+
+        // Double the length of every 3D level and populate the 2nd half with a spicier remix wave!
+        const baseLength = meta.physics.levelLength;
+        const baseDist2D = Math.round(baseLength / WORLD_SCALE);
+        meta.physics.levelLength = baseLength * 2;
+
+        const maxId = objects.reduce((m, o) => Math.max(m, o.id || 0), 0);
+        const secondHalf = objects.map((obj, idx) => {
+            const copy = Object.assign({}, obj);
+            copy.id = maxId + 1 + idx;
+            copy.spawnDistance = (obj.spawnDistance || 0) + baseDist2D;
+            if (typeof copy.speed === 'number') {
+                copy.speed = +(copy.speed * 1.18).toFixed(2);
+            }
+            return copy;
+        });
+        objects = objects.concat(secondHalf);
+
+        activeConfig = meta;
+        Engine3D.applyTheme(activeConfig);
+        buildWorldGeometry();
+        return { config: activeConfig, objects };
+    }
+
+    function buildWorldGeometry() {
+        const scene = Engine3D.getScene();
+        if (worldGroup) {
+            scene.remove(worldGroup);
+        }
+        worldGroup = new THREE.Group();
+        sceneryItems = [];
+        stadiumFans = [];
+        eiffelRef = null;
+        oceanMesh = null;
+
+        // 1) Dynamic wavy road ribbon
+        const roadGeo = new THREE.PlaneGeometry(ROAD_WIDTH, ROAD_LEN, 1, ROAD_SEGS);
+        roadGeo.rotateX(-Math.PI / 2);
+        const roadTex = Engine3D.getRoadTexture(
+            activeConfig.key,
+            activeConfig.theme.surfaceColor,
+            activeConfig.theme.groundColor
+        );
+        const roadMat = Engine3D.toonMaterial('#ffffff', { map: roadTex });
+        roadMesh = new THREE.Mesh(roadGeo, roadMat);
+        roadMesh.receiveShadow = true;
+        worldGroup.add(roadMesh);
+
+        // 2) Wide outer ground plane flanking the road
+        const groundGeo = new THREE.PlaneGeometry(240, ROAD_LEN, 8, ROAD_SEGS);
+        groundGeo.rotateX(-Math.PI / 2);
+        const groundMat = Engine3D.toonMaterial(activeConfig.theme.groundColor);
+        groundMesh = new THREE.Mesh(groundGeo, groundMat);
+        groundMesh.position.y = -0.18;
+        groundMesh.receiveShadow = true;
+        worldGroup.add(groundMesh);
+
+        // 3) Turquoise Ocean along the right side in Level 7 (Beach!)
+        if (activeConfig.key === 'beach') {
+            const oceanGeo = new THREE.PlaneGeometry(120, ROAD_LEN, 2, 10);
+            oceanGeo.rotateX(-Math.PI / 2);
+            const oceanMat = Engine3D.toonMaterial('#06b6d4', { transparent: true, opacity: 0.88 });
+            oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+            oceanMesh.position.set(70, -0.35, 0);
+            worldGroup.add(oceanMesh);
+        }
+
+        // 4) Scenery props along both sides of the road (recycled smoothly!)
+        const key = activeConfig.key;
+        if (key === 'cave') {
+            for (let i = 0; i < 14; i++) {
+                const arch = Models3D.createCaveArch();
+                arch.userData.side = 0;
+                arch.userData.xOffset = 0;
+                arch.userData.zPos = -10 + i * 16;
+                worldGroup.add(arch);
+                sceneryItems.push(arch);
+            }
+        } else if (key === 'stadium') {
+            for (let i = 0; i < 12; i++) {
+                const zPos = -10 + i * 18;
+                [-1, 1].forEach((side) => {
+                    const stand = Models3D.createStadiumStand(side);
+                    stand.userData.side = side;
+                    stand.userData.xOffset = side * (HALF_ROAD + 1.5);
+                    stand.userData.zPos = zPos;
+                    worldGroup.add(stand);
+                    sceneryItems.push(stand);
+                    if (stand.userData.fans) {
+                        stadiumFans.push(...stand.userData.fans);
+                    }
+                });
+            }
+        } else {
+            // Iconic Eiffel Tower looming prominently over Paris!
+            if (key === 'paris') {
+                eiffelRef = Models3D.createEiffelTower();
+                eiffelRef.scale.setScalar(1.32);
+                eiffelRef.position.set(-4, 0, 130);
+                worldGroup.add(eiffelRef);
+            }
+
+            const count = key === 'paris' ? 28 : 34;
+            for (let i = 0; i < count; i++) {
+                const side = (i % 2 === 0) ? -1 : 1;
+                let prop;
+                let distFromEdge = 4 + Math.random() * 14;
+
+                if (key === 'forest') {
+                    const r = Math.random();
+                    if (r < 0.62) prop = Models3D.createTree('forest');
+                    else if (r < 0.82) { prop = Models3D.createBuilding(false); distFromEdge = 9 + Math.random() * 10; }
+                    else { prop = Models3D.createMountain('#64748b', false); distFromEdge = 28 + Math.random() * 20; }
+                } else if (key === 'snow') {
+                    if (Math.random() < 0.58) prop = Models3D.createTree('snow');
+                    else { prop = Models3D.createMountain('#94a3b8', true); distFromEdge = 24 + Math.random() * 22; }
+                } else if (key === 'moon') {
+                    prop = Models3D.createMountain('#4b5563', false);
+                    prop.scale.setScalar(0.55 + Math.random() * 0.6);
+                    distFromEdge = 12 + Math.random() * 28;
+                } else if (key === 'jungle') {
+                    if (Math.random() < 0.78) prop = Models3D.createTree('jungle');
+                    else { prop = Models3D.createMountain('#15803d', false); distFromEdge = 24 + Math.random() * 16; }
+                } else if (key === 'paris') {
+                    if (Math.random() < 0.72) {
+                        prop = Models3D.createBuilding(true);
+                        distFromEdge = 7.5 + Math.random() * 5;
+                    } else {
+                        prop = Models3D.createTree('forest');
+                        distFromEdge = 3.2 + Math.random() * 1.5;
+                    }
+                } else if (key === 'beach') {
+                    prop = Models3D.createTree('palm');
+                    // Put most palms on left side & beach edge so ocean is clear on right
+                    distFromEdge = side === 1 ? (2.5 + Math.random() * 4.0) : (4 + Math.random() * 16);
+                }
+
+                if (prop) {
+                    prop.userData.side = side;
+                    prop.userData.xOffset = side * (HALF_ROAD + distFromEdge);
+                    prop.userData.zPos = -15 + i * (215 / count);
+                    worldGroup.add(prop);
+                    sceneryItems.push(prop);
+                }
+            }
+        }
+
+        // 5) Finish Line Arch at level end
+        finishArch = Models3D.createFinishArch();
+        const fz = activeConfig.physics.levelLength;
+        finishArch.position.set(0, getTerrainHeight(fz), fz);
+        worldGroup.add(finishArch);
+
+        scene.add(worldGroup);
+        updateWorldFollow(0, 0);
+    }
+
+    function updateWorldFollow(playerZ, timeSec) {
+        if (!roadMesh) return;
+
+        // Center road & ground strip ahead of player
+        const centerZ = playerZ + ROAD_LEN * 0.36;
+        roadMesh.position.z = centerZ;
+        groundMesh.position.z = centerZ;
+        if (oceanMesh) {
+            oceanMesh.position.z = centerZ;
+            oceanMesh.position.y = -0.38 + Math.sin(timeSec * 2.2) * 0.14;
+        }
+
+        // Scroll road UV cleanly in sync with playerZ!
+        const tex = roadMesh.material.map;
+        if (tex) {
+            const tileLen = ROAD_LEN / 18;
+            tex.offset.y = -(centerZ / tileLen);
+        }
+
+        // Deform road & ground ribbon vertices for wavy terrain
+        const isWavy = activeConfig.physics.terrainType === 'wavy';
+        const rPos = roadMesh.geometry.attributes.position;
+        for (let i = 0; i < rPos.count; i++) {
+            const worldZ = centerZ + rPos.getZ(i);
+            rPos.setY(i, isWavy ? getTerrainHeight(worldZ) : 0);
+        }
+        rPos.needsUpdate = true;
+
+        const gPos = groundMesh.geometry.attributes.position;
+        for (let i = 0; i < gPos.count; i++) {
+            const worldZ = centerZ + gPos.getZ(i);
+            const lx = gPos.getX(i);
+            let h = isWavy ? getTerrainHeight(worldZ) : 0;
+            // Slight rolling banks outside road
+            if (Math.abs(lx) > HALF_ROAD + 2) {
+                h += Math.sin(lx * 0.08 + worldZ * 0.03) * 0.9;
+            }
+            gPos.setY(i, h);
+        }
+        gPos.needsUpdate = true;
+
+        // Recycle scenery props seamlessly ahead of the player
+        const recycleBehind = playerZ - 26;
+        const recycleSpan = 216;
+        for (let i = 0; i < sceneryItems.length; i++) {
+            const item = sceneryItems[i];
+            while (item.userData.zPos < recycleBehind) {
+                item.userData.zPos += recycleSpan;
+            }
+            while (item.userData.zPos > recycleBehind + recycleSpan) {
+                item.userData.zPos -= recycleSpan;
+            }
+            const wz = item.userData.zPos;
+            item.position.set(
+                item.userData.xOffset,
+                getTerrainHeight(wz) - 0.1,
+                wz
+            );
+        }
+
+        // Keep Eiffel Tower looming in the golden horizon in Paris!
+        if (eiffelRef) {
+            eiffelRef.position.z = playerZ + 130;
+        }
+
+        // Mexican Wave cheering fans in Level 8 Stadium!
+        if (stadiumFans.length > 0) {
+            for (let i = 0; i < stadiumFans.length; i++) {
+                const f = stadiumFans[i];
+                const wave = Math.max(0, Math.sin(timeSec * 5.2 - f.userData.phase));
+                f.position.y = f.userData.baseY + wave * 0.65;
+            }
+        }
+    }
+
+    return {
+        ROAD_WIDTH,
+        HALF_ROAD,
+        LANES,
+        WORLD_SCALE,
+        LEVEL_META,
+        loadLevel,
+        getTerrainHeight,
+        getTerrainSlope,
+        updateWorldFollow,
+        getActiveConfig: () => activeConfig
+    };
+})();
