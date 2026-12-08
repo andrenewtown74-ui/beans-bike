@@ -9,7 +9,7 @@ Ein physikbasiertes **Third-Person-3D-Browserspiel** im knalligen **Cartoon-/Too
 ---
 
 ## 🌟 Spielbeschreibung
-Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo und überlangen **Schlapper-Armen** auf einem gestreckten Kult-Fahrrad durch **8 verrückte 3D-Welten**:
+Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo und überlangen **Schlapper-Armen** auf einem gestreckten Kult-Fahrrad durch **9 verrückte 3D-Welten**:
 
 1. **Wald** — Grüne Wiesen, Häuser, Autos, Wespen, Vögel & Rampen
 2. **Schnee** — Hügelige Winterpiste, Schneefall, Eisblöcke & Pistenraupen
@@ -19,6 +19,7 @@ Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo u
 6. **Paris** — Sonnenuntergang mit Eiffelturm, Kopfsteinpflaster, Pariser Taxis, Ubers, Radlern, E-Rollern & rutschigem Taubendreck
 7. **Strand** — Wellige Dünen, Palmen, Pelikane & Lagunen mit springenden Haien
 8. **Stadion** — Flutlicht-Fußballstadion mit jubelnden Tribünen-Fans, Fußbällen, Stürmern, Torwarten & befahrbaren Toren
+9. **Vulkan-Insel** — Ausbrechende Vulkane, glühende Lava-Gräben, Monster-Trucks, Feuerbälle, Stunt-Rampen & Vulkan-Phönixe (*Soundtrack: Overtime Rush*)
 
 ---
 
@@ -45,12 +46,14 @@ Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo u
 * **`Shift`**: Wheelie-Boost
 * **`C`**: Kamera wechseln (`Verfolger` / `Schräg-Seite` / `Übersicht` / `Action`)
 * **`L`**: Scheinwerfer an/aus · **`P`**: Pause
-* **`1` bis `8`**: Entwickler-Levelsprung direkt ins gewünschte Level
+* **`1` bis `9`**: Entwickler-Levelsprung direkt ins gewünschte Level
 
-### Smartphone & Tablet (Touch & Kipp-Steuerung)
-Das Spiel erkennt Touch-Geräte automatisch (inkl. Hochformat-Weitwinkel und kompaktem Handy-HUD):
-* **On-Screen-Buttons:** Links `◀` / `▶` zum Lenken, rechts `⬆` / `⬇` für Gas/Bremse und **`JUMP!`** zum Springen.
-* **Kipp-Steuerung (`📱 Kippen`):** Über den Button oben rechts aktivierbar (nutzt Gyroskop + Beschleunigungssensor-Fallback für iOS & Android über HTTPS, im Hoch- und Querformat).
+### Smartphone & Tablet (Direkt-Touch auf dem Display)
+Das Spiel erkennt Touch-Geräte automatisch (inkl. Hochformat-Weitwinkel und kompaktem Handy-HUD — ganz ohne überladene Buttons):
+* **Linke / Rechte Displayhälfte halten:** Nach links bzw. rechts lenken.
+* **Weiter oben halten (obere Displayhälfte):** Schnell fahren / Gas (links oben = schnell + links, rechts oben = schnell + rechts, Mitte oben = Vollgas geradeaus).
+* **Unten Mitte halten:** Bremsen.
+* **Kurzes Tippen (überall oder mit zweitem Finger beim Lenken):** **Springen!**
 * **Vollbild auf dem iPhone:** Seite in Safari öffnen → **Teilen (`□↑`)** → **„Zum Home-Bildschirm“** → über das App-Icon randlos im Vollbild starten.
 
 ### Klassische 2D-Version (`index2d.html`)

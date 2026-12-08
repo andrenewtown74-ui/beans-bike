@@ -275,6 +275,10 @@ const Engine3D = (() => {
         } else if (themeKey === 'stadium') {
             roadFill = '#22c55e';
             stripeColor = '#ffffff';
+        } else if (themeKey === 'volcano') {
+            roadFill = '#292524';
+            stripeColor = '#f97316';
+            borderColor = '#ff4500';
         }
 
         ctx.fillStyle = roadFill;
@@ -308,6 +312,24 @@ const Engine3D = (() => {
             for (let y = 20; y < 512; y += 96) {
                 ctx.fillRect(168, y, 10, 52);
                 ctx.fillRect(334, y, 10, 52);
+            }
+        } else if (themeKey === 'volcano') {
+            // Cracked dark basalt highway with glowing magma fissures!
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 4;
+            for (let i = 0; i < 12; i++) {
+                const sx = (i * 89) % 440 + 36;
+                const sy = (i * 113) % 460 + 20;
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(sx + 28, sy + 24);
+                ctx.lineTo(sx + 10, sy + 52);
+                ctx.stroke();
+            }
+            ctx.fillStyle = '#facc15';
+            for (let y = 18; y < 512; y += 110) {
+                ctx.fillRect(168, y, 8, 48);
+                ctx.fillRect(336, y, 8, 48);
             }
         } else {
             // Cartoon pebbles / speckles
@@ -391,6 +413,11 @@ const Engine3D = (() => {
             ambientLight.intensity = 0.26;
             sunLight.intensity = 1.1;
             sunLight.color.set('#ffd59e');
+        } else if (levelConfig.key === 'volcano') {
+            hemiLight.intensity = 0.65;
+            ambientLight.intensity = 0.28;
+            sunLight.intensity = 1.15;
+            sunLight.color.set('#fb923c');
         } else {
             hemiLight.intensity = 0.76;
             ambientLight.intensity = 0.25;
@@ -419,23 +446,23 @@ const Engine3D = (() => {
             scene.remove(weatherGroup);
             weatherGroup = null;
         }
-        if (themeKey !== 'snow' && themeKey !== 'jungle') return;
+        if (themeKey !== 'snow' && themeKey !== 'jungle' && themeKey !== 'volcano') return;
 
-        const count = themeKey === 'snow' ? 240 : 280;
+        const count = themeKey === 'snow' ? 240 : (themeKey === 'volcano' ? 220 : 280);
         const geo = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
-            positions[i * 3 + 0] = (Math.random() - 0.5) * 44;
+            positions[i * 3 + 0] = (Math.random() - 0.5) * 48;
             positions[i * 3 + 1] = Math.random() * 24;
-            positions[i * 3 + 2] = (Math.random() - 0.2) * 70;
+            positions[i * 3 + 2] = (Math.random() - 0.2) * 75;
         }
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
         const mat = new THREE.PointsMaterial({
-            color: themeKey === 'snow' ? 0xffffff : 0xbae6fd,
-            size: themeKey === 'snow' ? 0.45 : 0.28,
+            color: themeKey === 'snow' ? 0xffffff : (themeKey === 'volcano' ? 0xf97316 : 0xbae6fd),
+            size: themeKey === 'snow' ? 0.45 : (themeKey === 'volcano' ? 0.44 : 0.28),
             transparent: true,
-            opacity: themeKey === 'snow' ? 0.92 : 0.65
+            opacity: themeKey === 'snow' ? 0.92 : (themeKey === 'volcano' ? 0.9 : 0.65)
         });
 
         weatherGroup = new THREE.Points(geo, mat);
@@ -445,7 +472,9 @@ const Engine3D = (() => {
 
     function updateWeather(playerZ, dt, timeSec) {
         if (!weatherGroup) return;
-        const isRain = weatherGroup.userData.type === 'jungle';
+        const wType = weatherGroup.userData.type;
+        const isRain = wType === 'jungle';
+        const isVolcano = wType === 'volcano';
         // Rain intervals in jungle just like original!
         if (isRain) {
             const rainPhase = Math.sin(timeSec * 0.22);
@@ -454,11 +483,16 @@ const Engine3D = (() => {
         }
         weatherGroup.position.z = playerZ;
         const pos = weatherGroup.geometry.attributes.position;
-        const fallSpeed = isRain ? 28 : 5.5;
+        const fallSpeed = isRain ? 28 : (isVolcano ? -4.2 : 5.5);
         for (let i = 0; i < pos.count; i++) {
             let y = pos.getY(i) - fallSpeed * dt;
-            let x = pos.getX(i) + (isRain ? -3.0 : Math.sin(timeSec * 2 + i) * 1.4) * dt;
-            if (y < 0) {
+            let x = pos.getX(i) + (isRain ? -3.0 : Math.sin(timeSec * 2.5 + i) * 1.8) * dt;
+            if (isVolcano) {
+                if (y > 24) {
+                    y = 0.5 + Math.random() * 2;
+                    x = (Math.random() - 0.5) * 48;
+                }
+            } else if (y < 0) {
                 y = 22 + Math.random() * 4;
                 x = (Math.random() - 0.5) * 44;
             }

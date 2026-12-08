@@ -46,7 +46,6 @@ const Game3D = (() => {
     const btnShowHighscores = document.getElementById('btn-show-highscores');
     const startLevelSelect = document.getElementById('start-level-select');
 
-    const tiltBtn = document.getElementById('tilt-btn');
     const cameraBtn = document.getElementById('camera-btn');
     const pauseBtn = document.getElementById('pause-btn');
     const headlightBtn = document.getElementById('headlight-btn');
@@ -62,7 +61,9 @@ const Game3D = (() => {
     const saveScoreBtn = document.getElementById('save-score-btn');
     const skipScoreBtn = document.getElementById('skip-score-btn');
 
-    const touchControls = document.getElementById('touch-controls');
+    const touchHint = document.getElementById('touch-hint');
+    let isTouchDevice = false;
+    let touchHintTimer = null;
 
     // --- STATE ---
     const STARTING_LIVES = 5;
@@ -119,7 +120,7 @@ const Game3D = (() => {
     let activeEntities = [];
     let activeParticles = [];
 
-    // Input state (including optional Smartphone Tilt/Gyro Steering!)
+    // Input state (Keyboard + Direct-Screen Touch)
     const input = {
         left: false,
         right: false,
@@ -127,11 +128,13 @@ const Game3D = (() => {
         brake: false,
         wheelie: false
     };
-    let isTiltEnabled = false;
-    let tiltListenerAttached = false;
-    let tiltRawAngle = 0;
-    let tiltZeroAngle = null;
-    let tiltSteer = 0; // smooth analog [-1..+1]: +1 = left, -1 = right
+    const touchState = {
+        left: false,
+        right: false,
+        gas: false,
+        brake: false
+    };
+    const activeTouchMap = new Map();
 
     let bannerTimeout = null;
     let lastFrameTime = performance.now();
@@ -153,10 +156,7 @@ const Game3D = (() => {
         bindEvents();
 
         if ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches) {
-            touchControls.dataset.isTouch = 'true';
-            if (tiltBtn && (typeof window.DeviceOrientationEvent !== 'undefined' || typeof window.DeviceMotionEvent !== 'undefined')) {
-                tiltBtn.classList.remove('hidden');
-            }
+            isTouchDevice = true;
         }
 
         requestAnimationFrame(loop);
@@ -267,15 +267,27 @@ const Game3D = (() => {
         namePopup.classList.add('hidden');
         hud.classList.remove('hidden');
         if (rearWarningsBox) rearWarningsBox.classList.remove('hidden');
-        if (touchControls.dataset.isTouch === 'true') {
-            touchControls.classList.remove('hidden');
+        activeTouchMap.clear();
+        touchState.left = touchState.right = touchState.gas = touchState.brake = false;
+
+        if (isTouchDevice && touchHint) {
+            touchHint.classList.remove('hidden');
+            touchHint.style.opacity = '0.78';
+            if (touchHintTimer) clearTimeout(touchHintTimer);
+            touchHintTimer = setTimeout(() => {
+                touchHint.style.opacity = '0';
+                setTimeout(() => touchHint.classList.add('hidden'), 650);
+            }, 3500);
         }
 
         await loadAndPrepareLevel(chosenLevel, true);
         isRunning = true;
 
         const cfg = Levels3D.getActiveConfig();
-        showBanner(`LEVEL ${currentLevel}: ${cfg.name.toUpperCase()}`, 'Lenke mit A/D · Springe mit Leertaste!', '#ffe047', 2200);
+        const hintSub = isTouchDevice
+            ? 'Links/Rechts halten: Lenken · Oben: Gas · Tippen: Jump!'
+            : 'Lenke mit A/D · Springe mit Leertaste!';
+        showBanner(`LEVEL ${currentLevel}: ${cfg.name.toUpperCase()}`, hintSub, '#ffe047', 2300);
     }
 
     function showMainMenu() {
@@ -284,7 +296,9 @@ const Game3D = (() => {
         isGameOver = false;
         hud.classList.add('hidden');
         if (rearWarningsBox) rearWarningsBox.classList.add('hidden');
-        touchControls.classList.add('hidden');
+        if (touchHint) touchHint.classList.add('hidden');
+        activeTouchMap.clear();
+        touchState.left = touchState.right = touchState.gas = touchState.brake = false;
         bannerBox.classList.add('hidden');
         uiLayer.classList.remove('hidden');
         if (typeof stopMusic === 'function') stopMusic();
@@ -314,10 +328,11 @@ const Game3D = (() => {
     }
 
     // ==================== ENTITY SPAWNING ====================
-    const VEHICLE_TYPES = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'taxi', 'uber'];
+    const MAX_LEVEL = 9;
+    const VEHICLE_TYPES = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'taxi', 'uber', 'monster_truck'];
     const ONCOMING_TYPES = ['cyclist', 'escooter', 'striker', 'goalkeeper'];
-    const CATCHABLE_TYPES = ['wasp', 'bird', 'pigeon', 'pelican', 'bat', 'monkey', 'soccer_ball'];
-    const FALLING_TYPES = ['meteorite', 'falling_rock'];
+    const CATCHABLE_TYPES = ['wasp', 'bird', 'pigeon', 'pelican', 'bat', 'monkey', 'soccer_ball', 'phoenix'];
+    const FALLING_TYPES = ['meteorite', 'falling_rock', 'fireball'];
     const ROAD_OBS_TYPES = ['block', 'ice_block', 'round', 'ramp', 'crater', 'mud', 'chasm', 'water', 'liana_bridge'];
 
     function spawnUpcomingEntities() {
@@ -473,7 +488,7 @@ const Game3D = (() => {
                 poopTimer: 1.2 + Math.random() * 1.4
             });
         } else if (FALLING_TYPES.includes(type)) {
-            const isMet = type === 'meteorite';
+            const isMet = type === 'meteorite' || type === 'fireball';
             const mesh = Models3D.createAnimalOrHazard(type);
             const targetX = laneX;
             const targetZ = spawnZ;
@@ -897,10 +912,12 @@ const Game3D = (() => {
         if (player.slipTimer > 0) player.slipTimer -= dt;
         if (player.mudTimer > 0) player.mudTimer -= dt;
 
-        // Forward Speed
+        // Forward Speed (Keyboard OR Direct-Screen Touch!)
+        const isGasActive = input.gas || touchState.gas;
+        const isBrakeActive = input.brake || touchState.brake;
         let targetSpeed = 20;
-        if (input.gas) targetSpeed = 30;
-        else if (input.brake) targetSpeed = 10;
+        if (isGasActive) targetSpeed = 30;
+        else if (isBrakeActive) targetSpeed = 10;
         if (input.wheelie && player.onGround) {
             targetSpeed += 4.5;
             player.wheelieTimer = Math.min(1, player.wheelieTimer + dt * 5);
@@ -913,15 +930,9 @@ const Game3D = (() => {
         player.z += player.speed * dt;
 
         // Steering Left / Right (note: camera looks toward +Z, so +X is screen-LEFT, -X is screen-RIGHT! Let's map intuitively!)
-        // Wait: Camera is at z = player.z - 9 looking at player.z + 16.
-        // Looking along +Z with up = +Y: right-hand rule says (+Y) x (+Z) = +X is to the LEFT of screen, -X is to the RIGHT of screen!
-        // So pressing LEFT ('A' / ArrowLeft) increases X (+X), pressing RIGHT ('D' / ArrowRight) decreases X (-X)!
         let steerInput = 0;
-        if (input.left) steerInput += 1;
-        if (input.right) steerInput -= 1;
-        if (isTiltEnabled && steerInput === 0) {
-            steerInput = tiltSteer;
-        }
+        if (input.left || touchState.left) steerInput += 1;
+        if (input.right || touchState.right) steerInput -= 1;
 
         if (player.slipTimer > 0) {
             // Pigeon poop slippery spin wobble!
@@ -1024,6 +1035,7 @@ const Game3D = (() => {
         borer: 'Tunnelbohrer',
         taxi: 'Pariser Taxi',
         uber: 'Uber',
+        monster_truck: 'Monster-Truck',
         cyclist: 'Radfahrer',
         escooter: 'E-Roller',
         striker: 'Stürmer',
@@ -1407,12 +1419,14 @@ const Game3D = (() => {
                     spawnBubbleParticle(e.x, e.y, e.z);
                     spawnBurst(e.x, e.y, e.z, 0x7dd3fc, 10, 5);
                     showComboToast(
-                        e.type === 'soccer_ball' ? `⚽ BALL GEKICKT! +${pts}` : `🫧 SEIFENBLASE x${combo}! +${pts}`,
-                        '#f472b6'
+                        e.type === 'soccer_ball' ? `⚽ BALL GEKICKT! +${pts}` :
+                        (e.type === 'phoenix' ? `🔥 PHÖNIX-BLASE x${combo}! +${pts}` : `🫧 SEIFENBLASE x${combo}! +${pts}`),
+                        e.type === 'phoenix' ? '#f97316' : '#f472b6'
                     );
                 }
             } else if (e.kind === 'falling') {
-                const isMet = e.type === 'meteorite';
+                const isMet = e.type === 'meteorite' || e.type === 'fireball';
+                const isFireball = e.type === 'fireball';
                 const gy = Levels3D.getTerrainHeight(e.z);
                 const triggerDist = isMet ? 46 : 42;
 
@@ -1518,7 +1532,7 @@ const Game3D = (() => {
                 if (e.activeFall) {
                     const dist = Math.hypot(player.x - e.x, (player.y + 0.9) - e.y, player.z - e.z);
                     if (dist < e.radius + 0.75) {
-                        triggerCrash(isMet ? '☄️ Vom Meteoriten getroffen!' : 'Steinschlag!');
+                        triggerCrash(isFireball ? '🔥 Vom Feuerball getroffen!' : (isMet ? '☄️ Vom Meteoriten getroffen!' : 'Steinschlag!'));
                     }
                 }
             } else if (e.kind === 'shark') {
@@ -1614,7 +1628,7 @@ const Game3D = (() => {
             spawnBurst(player.x, player.y + 3.0, player.z + 2.0, c, 12, 10);
         });
 
-        if (currentLevel < 8) {
+        if (currentLevel < MAX_LEVEL) {
             const nextLvl = currentLevel + 1;
             const nextName = Levels3D.LEVEL_META[nextLvl].name;
             showBanner(`🎉 LEVEL ${currentLevel} GESCHAFFT!`, `+250 Punkte · Weiter zu Level ${nextLvl}: ${nextName}`, '#22c55e', 3000);
@@ -1624,7 +1638,7 @@ const Game3D = (() => {
                 showBanner(`LEVEL ${nextLvl}: ${nextName.toUpperCase()}`, 'Viel Erfolg!', '#ffe047', 1800);
             }, 3100);
         } else {
-            showBanner('🏆 ALLE 8 LEVEL GEWONNEN!', `Legendäre Bohne! Endstand: ${score} Punkte`, '#ffe047', 0);
+            showBanner(`🏆 ALLE ${MAX_LEVEL} LEVEL GEWONNEN!`, `Legendäre Bohne! Endstand: ${score} Punkte`, '#ffe047', 0);
             setTimeout(() => {
                 isRunning = false;
                 showNamePopup();
@@ -1931,9 +1945,9 @@ const Game3D = (() => {
         // Accelerating -> Bean pulls FAR AWAY from camera!
         // Braking -> Bean pulls MAXIMALLY CLOSE right up to the camera!
         let targetDistOffset = 0;
-        if (input.gas || input.wheelie) {
+        if (input.gas || touchState.gas || input.wheelie) {
             targetDistOffset = input.wheelie ? 4.4 : 3.4;
-        } else if (input.brake) {
+        } else if (input.brake || touchState.brake) {
             targetDistOffset = -2.7;
         } else {
             // Also subtly reflects actual speed momentum!
@@ -1961,7 +1975,7 @@ const Game3D = (() => {
     function updateHUD() {
         const cfg = Levels3D.getActiveConfig();
         if (hudScoreVal) hudScoreVal.textContent = Math.floor(score);
-        if (hudLevelVal) hudLevelVal.textContent = `${currentLevel} / 8 — ${cfg.name}`;
+        if (hudLevelVal) hudLevelVal.textContent = `${currentLevel} / ${MAX_LEVEL} — ${cfg.name}`;
         if (hudLivesVal) hudLivesVal.textContent = '❤️'.repeat(Math.max(0, lives)) || '💀';
         if (hudSpeedVal) hudSpeedVal.textContent = Math.round(player.speed * 1.4);
 
@@ -2108,8 +2122,8 @@ const Game3D = (() => {
                 setHeadlight(!isHeadlightOn);
             }
 
-            // Developer level cheat keys 1–8
-            if (isRunning && e.key >= '1' && e.key <= '8') {
+            // Developer level cheat keys 1–9
+            if (isRunning && e.key >= '1' && e.key <= '9') {
                 const lvl = parseInt(e.key, 10);
                 loadAndPrepareLevel(lvl, true).then(() => {
                     const cfg = Levels3D.getActiveConfig();
@@ -2168,188 +2182,6 @@ const Game3D = (() => {
             showMainMenu();
         });
 
-        // Smartphone Tilt / Gyro + Accelerometer Steering (Android & iOS, Portrait & Landscape!)
-        let tiltEventsCount = 0;
-        let tiltCheckTimer = null;
-        let hasOrientationData = false;
-        let accelZero = null;
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-        function getScreenAngle() {
-            if (screen.orientation && typeof screen.orientation.angle === 'number') {
-                return screen.orientation.angle;
-            }
-            return typeof window.orientation === 'number' ? window.orientation : 0;
-        }
-
-        function applyTiltTarget(target) {
-            tiltSteer += (target - tiltSteer) * 0.35;
-            if (tiltBtn && isTiltEnabled) {
-                const arrow = tiltSteer > 0.14 ? '◀' : (tiltSteer < -0.14 ? '▶' : '●');
-                tiltBtn.textContent = `📱 Kippen ${arrow}`;
-            }
-        }
-
-        function handleDeviceOrientation(e) {
-            if (!isTiltEnabled) return;
-            // Ignore empty/null readings that many Android phones fire on attach
-            if (typeof e.gamma !== 'number' && typeof e.beta !== 'number') return;
-            if (e.gamma === null && e.beta === null) return;
-
-            const angle = getScreenAngle();
-            let tiltDeg = null;
-            if (angle === 90) {
-                if (typeof e.beta === 'number') tiltDeg = e.beta;
-            } else if (angle === -90 || angle === 270) {
-                if (typeof e.beta === 'number') tiltDeg = -e.beta;
-            } else if (angle === 180) {
-                if (typeof e.gamma === 'number') tiltDeg = -e.gamma;
-            } else {
-                if (typeof e.gamma === 'number') tiltDeg = e.gamma;
-            }
-            if (tiltDeg === null || isNaN(tiltDeg)) return;
-
-            hasOrientationData = true;
-            tiltEventsCount++;
-            tiltRawAngle = tiltDeg;
-            if (tiltZeroAngle === null) {
-                tiltZeroAngle = tiltDeg;
-            }
-
-            const delta = tiltDeg - tiltZeroAngle;
-            const deadzone = 3.0;
-            const maxAngle = 20.0;
-            let target = 0;
-            if (Math.abs(delta) > deadzone) {
-                const sign = delta > 0 ? 1 : -1;
-                const mag = Math.min(1, (Math.abs(delta) - deadzone) / (maxAngle - deadzone));
-                // Tilting left (delta < 0) -> steerInput > 0 (+X = screen left)
-                target = -sign * mag;
-            }
-            applyTiltTarget(target);
-        }
-
-        // Universal Android/iOS Accelerometer Fallback (works on ALL phones even without gyroscope!)
-        function handleDeviceMotion(e) {
-            if (!isTiltEnabled || hasOrientationData) return;
-            const ag = e.accelerationIncludingGravity;
-            if (!ag || (ag.x === null && ag.y === null)) return;
-
-            const ax = typeof ag.x === 'number' ? ag.x : 0;
-            const ay = typeof ag.y === 'number' ? ag.y : 0;
-            if (ax === 0 && ay === 0) return;
-
-            const angle = getScreenAngle();
-            let lateral = 0;
-            if (angle === 90) {
-                lateral = ay;
-            } else if (angle === -90 || angle === 270) {
-                lateral = -ay;
-            } else if (angle === 180) {
-                lateral = -ax;
-            } else {
-                lateral = ax;
-            }
-            // iOS negates accelerationIncludingGravity relative to W3C/Android Chrome
-            if (isIOS) lateral = -lateral;
-
-            tiltEventsCount++;
-            if (accelZero === null) {
-                accelZero = lateral;
-            }
-            const delta = lateral - accelZero; // Android: tilting LEFT gives positive delta!
-            const deadzone = 0.55;
-            const maxG = 3.8;
-            let target = 0;
-            if (Math.abs(delta) > deadzone) {
-                const sign = delta > 0 ? 1 : -1;
-                const mag = Math.min(1, (Math.abs(delta) - deadzone) / (maxG - deadzone));
-                target = sign * mag;
-            }
-            applyTiltTarget(target);
-        }
-
-        window.addEventListener('orientationchange', () => {
-            tiltZeroAngle = null;
-            accelZero = null;
-        });
-
-        async function toggleTiltSteering() {
-            if (isTiltEnabled) {
-                isTiltEnabled = false;
-                tiltSteer = 0;
-                tiltZeroAngle = null;
-                accelZero = null;
-                hasOrientationData = false;
-                if (tiltCheckTimer) { clearTimeout(tiltCheckTimer); tiltCheckTimer = null; }
-                if (tiltBtn) tiltBtn.textContent = '📱 Kippen: AUS';
-                const leftPad = document.querySelector('.touch-left');
-                if (leftPad) leftPad.style.opacity = '1';
-                showComboToast('📱 Kipp-Steuerung AUS', '#94a3b8');
-                return;
-            }
-
-            if (!window.isSecureContext) {
-                showBanner('🔒 HTTPS erforderlich', 'Android & iOS erlauben Kipp-Sensoren nur über HTTPS (z. B. GitHub Pages)!', '#f59e0b', 3800);
-                return;
-            }
-
-            // iOS 13+ requires explicit permission call directly inside click/tap handler
-            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-                try {
-                    const state = await DeviceOrientationEvent.requestPermission();
-                    if (state !== 'granted') {
-                        showBanner('📱 Sensor blockiert', 'Bitte Bewegungs- & Ausrichtungszugriff im Browser erlauben.', '#ef4444', 3200);
-                        return;
-                    }
-                } catch (err) {
-                    showBanner('📱 Sensor-Fehler', 'Konnte Kipp-Sensor nicht aktivieren.', '#f59e0b', 3000);
-                    return;
-                }
-            }
-            if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-                try { await DeviceMotionEvent.requestPermission(); } catch (err) {}
-            }
-
-            if (!tiltListenerAttached) {
-                window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-                window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
-                window.addEventListener('devicemotion', handleDeviceMotion, true);
-                tiltListenerAttached = true;
-            }
-
-            isTiltEnabled = true;
-            tiltEventsCount = 0;
-            hasOrientationData = false;
-            tiltZeroAngle = null;
-            accelZero = null;
-            if (tiltBtn) tiltBtn.textContent = '📱 Kippen ●';
-            const leftPad = document.querySelector('.touch-left');
-            if (leftPad) leftPad.style.opacity = '0.35';
-            showComboToast('📱 Kipp-Steuerung AN! Handy neigen zum Lenken', '#22c55e');
-
-            // Watchdog: tell user clearly if the browser/device blocked motion sensors
-            if (tiltCheckTimer) clearTimeout(tiltCheckTimer);
-            tiltCheckTimer = setTimeout(() => {
-                if (isTiltEnabled && tiltEventsCount === 0) {
-                    showBanner(
-                        '📱 Kein Kipp-Signal',
-                        'Im Browser unter Website-Einstellungen „Bewegungssensoren“ erlauben (und Seite über HTTPS öffnen)!',
-                        '#f59e0b',
-                        4200
-                    );
-                }
-            }, 1300);
-        }
-
-        if (tiltBtn) {
-            tiltBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                toggleTiltSteering();
-            });
-        }
-
         // HUD buttons
         cameraBtn.addEventListener('click', () => {
             cameraMode = (cameraMode + 1) % CAMERA_NAMES.length;
@@ -2388,33 +2220,115 @@ const Game3D = (() => {
             loadAndPrepareLevel(lvl, false);
         });
 
-        // Mobile Touch Controls
-        function bindHold(id, prop) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            const on = (e) => { e.preventDefault(); input[prop] = true; };
-            const off = (e) => { e.preventDefault(); input[prop] = false; };
-            el.addEventListener('touchstart', on, { passive: false });
-            el.addEventListener('touchend', off, { passive: false });
-            el.addEventListener('touchcancel', off, { passive: false });
-            el.addEventListener('mousedown', on);
-            el.addEventListener('mouseup', off);
-            el.addEventListener('mouseleave', off);
+        // Direct Full-Screen Touch Controls (no cluttered buttons!):
+        // - Hold left half -> steer left; Hold right half -> steer right
+        // - Hold upper half (y < 45%) -> fast / Gas (combinable with left/right or straight in center!)
+        // - Hold bottom center -> Brake
+        // - Quick tap anywhere (or 2nd finger tap while steering) -> JUMP!
+        function spawnTouchRipple(x, y) {
+            const r = document.createElement('div');
+            r.className = 'touch-ripple';
+            r.style.left = `${x}px`;
+            r.style.top = `${y}px`;
+            document.body.appendChild(r);
+            setTimeout(() => r.remove(), 360);
         }
-        bindHold('touch-left-btn', 'left');
-        bindHold('touch-right-btn', 'right');
-        bindHold('touch-gas-btn', 'gas');
-        bindHold('touch-brake-btn', 'brake');
 
-        const jumpBtn = document.getElementById('touch-jump-btn');
-        if (jumpBtn) {
-            const doJump = (e) => {
-                e.preventDefault();
-                if (isRunning && !isPaused && !isCrashing) player.jumpBuffer = 0.14;
-            };
-            jumpBtn.addEventListener('touchstart', doJump, { passive: false });
-            jumpBtn.addEventListener('mousedown', doJump);
+        function recomputeDirectTouchState() {
+            touchState.left = false;
+            touchState.right = false;
+            touchState.gas = false;
+            touchState.brake = false;
+
+            const w = window.innerWidth || 1;
+            const h = window.innerHeight || 1;
+
+            activeTouchMap.forEach((t) => {
+                const nx = t.x / w;
+                const ny = t.y / h;
+
+                // Upper zone -> Gas (fast)!
+                if (ny < 0.45) {
+                    touchState.gas = true;
+                    // In upper zone: left/right steer outside a clean center straight-gas band (38%..62%)
+                    if (nx < 0.38) touchState.left = true;
+                    else if (nx > 0.62) touchState.right = true;
+                } else if (ny > 0.80 && nx >= 0.36 && nx <= 0.64) {
+                    // Bottom center -> Brake
+                    touchState.brake = true;
+                } else {
+                    // Main steering halves: left half -> Left, right half -> Right
+                    if (nx < 0.5) touchState.left = true;
+                    else touchState.right = true;
+                }
+            });
         }
+
+        viewport.addEventListener('touchstart', (e) => {
+            if (!isRunning || isPaused) return;
+            e.preventDefault();
+            isTouchDevice = true;
+            const now = performance.now();
+            const hadExistingTouch = activeTouchMap.size > 0;
+
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                activeTouchMap.set(t.identifier, {
+                    startX: t.clientX,
+                    startY: t.clientY,
+                    x: t.clientX,
+                    y: t.clientY,
+                    startTime: now
+                });
+                spawnTouchRipple(t.clientX, t.clientY);
+
+                // Instant zero-latency JUMP when tapping a 2nd finger while already steering/holding gas!
+                if (hadExistingTouch && !isCrashing) {
+                    player.jumpBuffer = 0.16;
+                }
+            }
+            recomputeDirectTouchState();
+        }, { passive: false });
+
+        viewport.addEventListener('touchmove', (e) => {
+            if (!isRunning || isPaused) return;
+            e.preventDefault();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                const rec = activeTouchMap.get(t.identifier);
+                if (rec) {
+                    rec.x = t.clientX;
+                    rec.y = t.clientY;
+                }
+            }
+            recomputeDirectTouchState();
+        }, { passive: false });
+
+        function endDirectTouch(e) {
+            if (!isRunning) {
+                activeTouchMap.clear();
+                recomputeDirectTouchState();
+                return;
+            }
+            const now = performance.now();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                const rec = activeTouchMap.get(t.identifier);
+                if (rec) {
+                    const dur = now - rec.startTime;
+                    const moved = Math.hypot(t.clientX - rec.startX, t.clientY - rec.startY);
+                    // Short clean tap anywhere on the display -> JUMP!
+                    if (!isPaused && !isCrashing && dur < 240 && moved < 28) {
+                        player.jumpBuffer = 0.16;
+                    }
+                    activeTouchMap.delete(t.identifier);
+                }
+            }
+            recomputeDirectTouchState();
+        }
+
+        viewport.addEventListener('touchend', endDirectTouch, { passive: false });
+        viewport.addEventListener('touchcancel', endDirectTouch, { passive: false });
     }
 
     document.addEventListener('DOMContentLoaded', init);

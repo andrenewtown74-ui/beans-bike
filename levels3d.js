@@ -213,6 +213,37 @@ const Levels3D = (() => {
                 { id: 17, spawnDistance: 6800, type: 'soccer_ball', speed: 1.5 },
                 { id: 18, spawnDistance: 7100, type: 'soccer_goal' }
             ]
+        },
+        9: {
+            key: 'volcano',
+            name: 'Vulkan',
+            music: 'Overtime_Rush.mp3',
+            theme: { skyColor: '#450a0a', groundColor: '#1c1917', surfaceColor: '#292524', sun: { active: true, color: '#f97316' }, headlightOn: false },
+            physics: { gravity: 31, jumpVelocity: 15.6, terrainType: 'wavy', amp1: 1.9, freq1: 0.028, amp2: 0.85, freq2: 0.065, levelLength: 640 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 320, type: 'monster_truck', speed: 1.6, color: '#ef4444' },
+                { id: 1, spawnDistance: 620, type: 'ramp', width: 70, height: 30, color: '#facc15' },
+                { id: 2, spawnDistance: 720, type: 'chasm', width: 110 },
+                { id: 3, spawnDistance: 1050, type: 'phoenix', spawnY: 55, speed: 1.5 },
+                { id: 4, spawnDistance: 1350, type: 'fireball', speed: 2.2 },
+                { id: 5, spawnDistance: 1700, type: 'monster_truck', speed: 2.0, color: '#f97316' },
+                { id: 6, spawnDistance: 2050, type: 'round', width: 55, height: 35, color: '#292524' },
+                { id: 7, spawnDistance: 2400, type: 'ramp', width: 80, height: 35, color: '#facc15' },
+                { id: 8, spawnDistance: 2520, type: 'chasm', width: 130 },
+                { id: 9, spawnDistance: 2850, type: 'phoenix', spawnY: 45, speed: 1.8 },
+                { id: 10, spawnDistance: 3200, type: 'monster_truck', speed: 2.3, color: '#dc2626' },
+                { id: 11, spawnDistance: 3500, type: 'fireball', speed: 2.6 },
+                { id: 12, spawnDistance: 3850, type: 'ramp', width: 75, height: 32, color: '#facc15' },
+                { id: 13, spawnDistance: 4200, type: 'monster_truck', speed: 2.4, color: '#eab308' },
+                { id: 14, spawnDistance: 4550, type: 'fireball', speed: 2.8 },
+                { id: 15, spawnDistance: 4900, type: 'phoenix', spawnY: 60, speed: 1.9 },
+                { id: 16, spawnDistance: 5250, type: 'ramp', width: 85, height: 38, color: '#facc15' },
+                { id: 17, spawnDistance: 5380, type: 'chasm', width: 140 },
+                { id: 18, spawnDistance: 5800, type: 'monster_truck', speed: 2.7, color: '#ef4444' },
+                { id: 19, spawnDistance: 6200, type: 'fireball', speed: 3.0 },
+                { id: 20, spawnDistance: 6650, type: 'monster_truck', speed: 2.8, color: '#f97316' },
+                { id: 21, spawnDistance: 7050, type: 'phoenix', spawnY: 40, speed: 2.0 }
+            ]
         }
     };
 
@@ -244,7 +275,7 @@ const Levels3D = (() => {
     }
 
     async function loadLevel(levelNum) {
-        const clamped = Math.max(1, Math.min(8, levelNum));
+        const clamped = Math.max(1, Math.min(9, levelNum));
         const meta = JSON.parse(JSON.stringify(LEVEL_META[clamped]));
 
         // Try loading live JSON files from repo (works on HTTP server), fallback cleanly if file://
@@ -325,13 +356,20 @@ const Levels3D = (() => {
         groundMesh.receiveShadow = true;
         worldGroup.add(groundMesh);
 
-        // 3) Turquoise Ocean along the right side in Level 7 (Beach!)
+        // 3) Turquoise Ocean along the right side in Level 7 (Beach) OR Bubbling Molten Lava Sea in Level 9 (Volcano)!
         if (activeConfig.key === 'beach') {
             const oceanGeo = new THREE.PlaneGeometry(120, ROAD_LEN, 2, 10);
             oceanGeo.rotateX(-Math.PI / 2);
             const oceanMat = Engine3D.toonMaterial('#06b6d4', { transparent: true, opacity: 0.88 });
             oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
             oceanMesh.position.set(70, -0.35, 0);
+            worldGroup.add(oceanMesh);
+        } else if (activeConfig.key === 'volcano') {
+            const lavaGeo = new THREE.PlaneGeometry(240, ROAD_LEN, 2, 10);
+            lavaGeo.rotateX(-Math.PI / 2);
+            const lavaMat = Engine3D.toonMaterial('#ea580c', { emissive: 0xdc2626, emissiveIntensity: 0.72 });
+            oceanMesh = new THREE.Mesh(lavaGeo, lavaMat);
+            oceanMesh.position.set(0, -3.5, 0);
             worldGroup.add(oceanMesh);
         }
 
@@ -362,11 +400,15 @@ const Levels3D = (() => {
                 });
             }
         } else {
-            // Iconic Eiffel Tower looming prominently over Paris!
+            // Iconic Eiffel Tower looming prominently over Paris, or Giant Erupting Volcano over Level 9!
             if (key === 'paris') {
                 eiffelRef = Models3D.createEiffelTower();
                 eiffelRef.scale.setScalar(1.32);
                 eiffelRef.position.set(-4, 0, 130);
+                worldGroup.add(eiffelRef);
+            } else if (key === 'volcano') {
+                eiffelRef = Models3D.createVolcano(true);
+                eiffelRef.position.set(8, -2, 145);
                 worldGroup.add(eiffelRef);
             }
 
@@ -403,6 +445,14 @@ const Levels3D = (() => {
                     prop = Models3D.createTree('palm');
                     // Put most palms on left side & beach edge so ocean is clear on right
                     distFromEdge = side === 1 ? (2.5 + Math.random() * 4.0) : (4 + Math.random() * 16);
+                } else if (key === 'volcano') {
+                    if (Math.random() < 0.34) {
+                        prop = Models3D.createVolcano(false);
+                        distFromEdge = 24 + Math.random() * 24;
+                    } else {
+                        prop = Models3D.createVolcanoRock();
+                        distFromEdge = 3.5 + Math.random() * 11;
+                    }
                 }
 
                 if (prop) {
@@ -434,7 +484,8 @@ const Levels3D = (() => {
         groundMesh.position.z = centerZ;
         if (oceanMesh) {
             oceanMesh.position.z = centerZ;
-            oceanMesh.position.y = -0.38 + Math.sin(timeSec * 2.2) * 0.14;
+            const baseSeaY = activeConfig.key === 'volcano' ? -3.5 : -0.38;
+            oceanMesh.position.y = baseSeaY + Math.sin(timeSec * 2.4) * 0.16;
         }
 
         // Scroll road UV cleanly in sync with playerZ!

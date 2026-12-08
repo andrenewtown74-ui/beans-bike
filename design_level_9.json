@@ -1,0 +1,31 @@
+{
+    "theme": {
+        "skyColor": "#450a0a",
+        "groundColor": "#1c1917",
+        "surfaceColor": "#292524",
+        "music": "Overtime_Rush.mp3",
+        "sun": {
+            "active": true,
+            "color": "#f97316",
+            "size": 32,
+            "xOffset": 140,
+            "y": 45
+        },
+        "headlightOn": false
+    },
+    "physics": {
+        "gravity": 0.34,
+        "jumpStrength": -6.8,
+        "horizonY": 155,
+        "terrainType": "wavy",
+        "baseGroundY": 155,
+        "amplitude1": 22,
+        "frequency1": 0.0028,
+        "amplitude2": 10,
+        "frequency2": 0.0065,
+        "levelDistance": 7500
+    },
+    "objects": [
+        { "type": "volcano", "count": 6, "minWidth": 140, "maxWidth": 220, "minHeight": 120, "maxHeight": 200, "color1": "#292524", "color2": "#f97316", "speedModifier": 0.2 }
+    ]
+}

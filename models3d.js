@@ -569,6 +569,29 @@ const Models3D = (() => {
             spare.rotation.x = Math.PI / 2;
             spare.position.set(0, 0.95, -2.0);
             g.add(body, hood, roof, spare);
+        } else if (type === 'monster_truck') {
+            width = 3.1; height = 2.45; length = 4.9; roofY = 2.48;
+            // HUGE oversized chunky monster truck wheels!
+            addWheels([-1.45, 1.45], 1.38, 0.78);
+            const chassis = box(1.8, 0.45, 3.8, '#334155', 1.07);
+            chassis.position.set(0, 0.92, 0);
+            const truckCol = color || '#ef4444';
+            const body = box(2.45, 0.72, 4.4, truckCol, 1.06);
+            body.position.set(0, 1.48, 0);
+            const cab = box(2.15, 0.76, 1.95, truckCol, 1.06);
+            cab.position.set(0, 2.12, 0.1);
+            const glass = box(2.20, 0.48, 1.55, '#fde68a', 0);
+            glass.position.set(0, 2.14, 0.14);
+            // Flame racing stripe on sides & chrome exhaust stacks!
+            const stripe = box(2.50, 0.22, 4.2, '#facc15', 0);
+            stripe.position.set(0, 1.48, 0);
+            const stackL = cyl(0.10, 0.12, 1.2, 8, '#cbd5e1', 1.12);
+            stackL.position.set(-1.15, 2.1, -0.95);
+            const stackR = stackL.clone(); stackR.position.x = 1.15;
+            const hlL = box(0.42, 0.24, 0.12, '#fef08a', 0, { emissive: 0xfef08a, emissiveIntensity: 0.95 });
+            hlL.position.set(-0.82, 1.54, 2.22);
+            const hlR = hlL.clone(); hlR.position.x = 0.82;
+            g.add(chassis, body, cab, glass, stripe, stackL, stackR, hlL, hlR);
         } else if (type === 'borer') {
             width = 2.9; height = 2.2; length = 5.0; roofY = 2.25;
             const hull = cyl(1.15, 1.15, 3.4, 14, '#52525b', 1.06);
@@ -692,23 +715,31 @@ const Models3D = (() => {
             wingR.name = 'wingR';
             g.add(body, stripe1, stripe2, wingL, wingR);
             radius = 0.85;
-        } else if (type === 'bird' || type === 'pigeon' || type === 'pelican') {
+        } else if (type === 'bird' || type === 'pigeon' || type === 'pelican' || type === 'phoenix') {
             const isPelican = type === 'pelican';
             const isPigeon = type === 'pigeon';
-            const sc = isPelican ? 1.45 : 1.0;
-            const col = isPelican ? '#f8fafc' : (isPigeon ? '#94a3b8' : '#b45309');
-            const body = sphere(0.42 * sc, 10, col, 1.1);
+            const isPhoenix = type === 'phoenix';
+            const sc = isPelican ? 1.45 : (isPhoenix ? 1.25 : 1.0);
+            const col = isPhoenix ? '#f97316' : (isPelican ? '#f8fafc' : (isPigeon ? '#94a3b8' : '#b45309'));
+            const wingCol = isPhoenix ? '#facc15' : col;
+            const body = sphere(0.42 * sc, 10, col, 1.1, isPhoenix ? { emissive: 0xff4500, emissiveIntensity: 0.6 } : {});
             body.scale.set(0.9, 0.85, 1.35);
-            const beak = cone(0.16 * sc, (isPelican ? 0.85 : 0.4) * sc, 8, '#f97316', 1.1);
+            const beak = cone(0.16 * sc, (isPelican ? 0.85 : 0.4) * sc, 8, '#facc15', 1.1);
             beak.rotation.x = Math.PI / 2;
             beak.position.set(0, 0.02, 0.65 * sc);
-            const wingL = box(0.95 * sc, 0.08 * sc, 0.45 * sc, col, 1.1);
+            const wingL = box(0.95 * sc, 0.08 * sc, 0.45 * sc, wingCol, 1.1, isPhoenix ? { emissive: 0xf97316, emissiveIntensity: 0.5 } : {});
             wingL.position.set(-0.68 * sc, 0.1, 0);
             wingL.name = 'wingL';
             const wingR = wingL.clone();
             wingR.position.x = 0.68 * sc;
             wingR.name = 'wingR';
             g.add(body, beak, wingL, wingR);
+            if (isPhoenix) {
+                const tailPlume = cone(0.32, 1.3, 8, '#ef4444', 1.08, { emissive: 0xf97316, emissiveIntensity: 0.7 });
+                tailPlume.rotation.x = -Math.PI / 2;
+                tailPlume.position.set(0, 0.05, -0.95);
+                g.add(tailPlume);
+            }
             radius = 0.9 * sc;
         } else if (type === 'bat') {
             const body = sphere(0.38, 10, '#4c1d95', 1.12);
@@ -749,14 +780,15 @@ const Models3D = (() => {
             belly.position.set(0, -0.22, 0);
             g.add(body, fin, belly);
             radius = 1.1;
-        } else if (type === 'meteorite' || type === 'falling_rock') {
-            const isMet = type === 'meteorite';
+        } else if (type === 'meteorite' || type === 'falling_rock' || type === 'fireball') {
+            const isMet = type === 'meteorite' || type === 'fireball';
+            const isFireball = type === 'fireball';
             // Rock core rotates independently so the fiery comet tail always trails cleanly behind!
             const rock = new THREE.Mesh(
-                new THREE.DodecahedronGeometry(isMet ? 0.92 : 0.85, 0),
-                T().toonMaterial(isMet ? '#4b5563' : '#57534e', {
-                    emissive: isMet ? 0xff4500 : 0x000000,
-                    emissiveIntensity: isMet ? 0.65 : 0
+                new THREE.DodecahedronGeometry(isFireball ? 0.98 : (isMet ? 0.92 : 0.85), isFireball ? 1 : 0),
+                T().toonMaterial(isFireball ? '#ef4444' : (isMet ? '#4b5563' : '#57534e'), {
+                    emissive: isMet ? (isFireball ? 0xf97316 : 0xff4500) : 0x000000,
+                    emissiveIntensity: isFireball ? 0.95 : (isMet ? 0.65 : 0)
                 })
             );
             rock.scale.set(1.1, 0.9, 1.0);
@@ -1138,6 +1170,63 @@ const Models3D = (() => {
         return g;
     }
 
+    function createVolcano(giant = false) {
+        const g = new THREE.Group();
+        const sc = giant ? 1.9 : (0.9 + Math.random() * 0.5);
+        const h = 22 * sc;
+        const rb = 15 * sc;
+        const rt = 4.2 * sc;
+
+        // Truncated dark obsidian volcano cone
+        const coneMesh = cyl(rt, rb, h, 9, '#292524', 1.03);
+        coneMesh.position.y = h / 2 - 1;
+        g.add(coneMesh);
+
+        // Glowing molten lava crater rim & glowing pool at top!
+        const craterGlow = cyl(rt * 0.95, rt * 1.05, 1.4 * sc, 10, '#f97316', 0, {
+            emissive: 0xff4500,
+            emissiveIntensity: 1.0
+        });
+        craterGlow.position.y = h - 0.7 * sc;
+        g.add(craterGlow);
+
+        // 3 glowing lava rivers hugging the volcano slopes cleanly!
+        for (let i = 0; i < 3; i++) {
+            const ang = (i / 3) * Math.PI * 2 + 0.5;
+            const streamGroup = new THREE.Group();
+            streamGroup.rotation.y = ang;
+            const stream = box(1.2 * sc, h * 0.92, 0.7 * sc, '#f97316', 0, {
+                emissive: 0xff4500,
+                emissiveIntensity: 0.95
+            });
+            const midR = (rt + rb) * 0.48;
+            stream.position.set(0, h * 0.45, midR);
+            stream.rotation.x = -Math.atan2(rb - rt, h);
+            streamGroup.add(stream);
+            g.add(streamGroup);
+        }
+
+        // Puffy volcanic smoke cloud & fiery sparks rising from crater!
+        const smoke1 = sphere(3.6 * sc, 10, '#44403c', 1.06);
+        smoke1.position.set(0, h + 3.2 * sc, 0);
+        const smoke2 = sphere(2.8 * sc, 10, '#f97316', 0, { emissive: 0xf97316, emissiveIntensity: 0.7, transparent: true, opacity: 0.75 });
+        smoke2.position.set(1.2 * sc, h + 1.4 * sc, 0.6 * sc);
+        g.add(smoke1, smoke2);
+        return g;
+    }
+
+    function createVolcanoRock() {
+        const g = new THREE.Group();
+        const h = 3.2 + Math.random() * 3.5;
+        const spire = cone(1.6 + Math.random() * 0.9, h, 6, '#1c1917', 1.07);
+        spire.position.y = h / 2 - 0.3;
+        const crystal = cone(0.55, 1.9, 5, '#f97316', 1.08, { emissive: 0xff4500, emissiveIntensity: 0.9 });
+        crystal.position.set(0.9, 0.9, 0.4);
+        crystal.rotation.z = -0.35;
+        g.add(spire, crystal);
+        return g;
+    }
+
     function createEiffelTower() {
         const g = new THREE.Group();
         const col = '#5c4b42';
@@ -1265,6 +1354,8 @@ const Models3D = (() => {
         createTree,
         createBuilding,
         createMountain,
+        createVolcano,
+        createVolcanoRock,
         createEiffelTower,
         createCaveArch,
         createStadiumStand

@@ -26,7 +26,7 @@
                 </div>
                 <div class="hud-pill hud-level">
                     <span class="hud-label">LEVEL</span>
-                    <span id="hud-level-val" class="hud-value">1 / 8 — Wald</span>
+                    <span id="hud-level-val" class="hud-value">1 / 9 — Wald</span>
                 </div>
                 <div class="hud-pill hud-lives" id="hud-lives-val">❤️❤️❤️❤️❤️</div>
             </div>
@@ -44,7 +44,6 @@
                     <span class="hud-label">KM/H</span>
                     <span id="hud-speed-val" class="hud-value">24</span>
                 </div>
-                <button id="tilt-btn" class="hud-btn hidden" title="Kipp-Steuerung an/aus">📱 Kippen: AUS</button>
                 <button id="camera-btn" class="hud-btn" title="Kamera wechseln (C)">📷 Cam</button>
                 <button id="pause-btn" class="hud-btn">Pause</button>
                 <button id="headlight-btn" class="hud-btn">Licht: AUS</button>
@@ -72,7 +71,7 @@
             <div class="menu-card">
                 <div class="badge-3d">3D CARTOON EDITION</div>
                 <h1 id="title">BOHNEN-BIKE 3D</h1>
-                <p id="instruction" class="subtitle">Lenke, springe &amp; fang Seifenblasen durch 8 verrückte 3D-Welten!</p>
+                <p id="instruction" class="subtitle">Lenke, springe &amp; fang Seifenblasen durch 9 verrückte 3D-Welten!</p>
 
                 <div id="start-menu-buttons">
                     <button id="btn-start-game" class="menu-btn primary-btn">▶ Spiel Starten</button>
@@ -91,6 +90,7 @@
                             <option value="6">6 — Paris</option>
                             <option value="7">7 — Strand</option>
                             <option value="8">8 — Stadion</option>
+                            <option value="9">9 — Vulkan-Insel</option>
                         </select>
                         <a href="index2d.html" class="link-2d" title="Zurück zur klassischen 2D-Version">↩ 2D-Version</a>
                     </div>
@@ -111,7 +111,7 @@
 
                 <div id="keyboard-instructions">
                     <div><b>A / D</b> oder <b>← / →</b>: Lenken &nbsp;|&nbsp; <b>W / S</b> oder <b>↑ / ↓</b>: Gas / Bremse</div>
-                    <div><b>Leertaste</b> (oder <b>N / M</b>): Springen &nbsp;|&nbsp; <b>Shift</b>: Wheelie-Boost &nbsp;|&nbsp; <b>C</b>: Kamera &nbsp;|&nbsp; <b>1–8</b>: Level-Sprung</div>
+                    <div><b>Leertaste</b> (oder <b>N / M</b>): Springen &nbsp;|&nbsp; <b>Shift</b>: Wheelie-Boost &nbsp;|&nbsp; <b>C</b>: Kamera &nbsp;|&nbsp; <b>1–9</b>: Level-Sprung</div>
                 </div>
 
                 <div id="credits">
@@ -120,16 +120,13 @@
             </div>
         </div>
 
-        <!-- Mobile Touch Controls -->
-        <div id="touch-controls" class="hidden">
-            <div class="touch-left">
-                <button id="touch-left-btn" class="touch-pad">◀</button>
-                <button id="touch-right-btn" class="touch-pad">▶</button>
-            </div>
-            <div class="touch-right">
-                <button id="touch-brake-btn" class="touch-pad small">⬇</button>
-                <button id="touch-gas-btn" class="touch-pad small">⬆</button>
-                <button id="touch-jump-btn" class="touch-pad jump">JUMP!</button>
+        <!-- Subtle Direct-Screen Touch Guide Overlay (Mobile Only, non-blocking) -->
+        <div id="touch-hint" class="hidden">
+            <div class="touch-hint-top">⬆ OBEN HALTEN: GAS</div>
+            <div class="touch-hint-mid">
+                <span>◀ LINKS HALTEN</span>
+                <span>TIPPEN: JUMP!</span>
+                <span>RECHTS HALTEN ▶</span>
             </div>
         </div>
 
