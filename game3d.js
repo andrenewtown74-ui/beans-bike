@@ -51,6 +51,11 @@ const Game3D = (() => {
     const headlightBtn = document.getElementById('headlight-btn');
     const fullscreenBtn = document.getElementById('fullscreen-btn');
 
+    const pausePopup = document.getElementById('pause-popup');
+    const pauseResumeBtn = document.getElementById('pause-resume-btn');
+    const pauseRestartBtn = document.getElementById('pause-restart-btn');
+    const pauseQuitBtn = document.getElementById('pause-quit-btn');
+
     const highscorePopup = document.getElementById('highscore-popup');
     const closeHighscoreBtn = document.getElementById('close-highscore-btn');
     const fullHighscoreList = document.getElementById('full-highscore-list');
@@ -281,6 +286,7 @@ const Game3D = (() => {
         if (pauseBtn) pauseBtn.textContent = 'Pause';
 
         uiLayer.classList.add('hidden');
+        if (pausePopup) pausePopup.classList.add('hidden');
         highscorePopup.classList.add('hidden');
         namePopup.classList.add('hidden');
         hud.classList.remove('hidden');
@@ -318,6 +324,7 @@ const Game3D = (() => {
         activeTouchMap.clear();
         touchState.left = touchState.right = touchState.gas = touchState.brake = touchState.wheelie = false;
         bannerBox.classList.add('hidden');
+        if (pausePopup) pausePopup.classList.add('hidden');
         uiLayer.classList.remove('hidden');
         if (typeof stopMusic === 'function') stopMusic();
     }
@@ -2160,9 +2167,10 @@ const Game3D = (() => {
         pauseBtn.textContent = isPaused ? '▶ Weiter' : 'Pause';
         if (isPaused) {
             if (typeof bgMusic !== 'undefined' && !bgMusic.paused) bgMusic.pause();
-            showBanner('⏸ PAUSE', 'Drücke P oder Weiter zum Fortsetzen', '#7dd3fc', 0);
-        } else {
             bannerBox.classList.add('hidden');
+            if (pausePopup) pausePopup.classList.remove('hidden');
+        } else {
+            if (pausePopup) pausePopup.classList.add('hidden');
             if (typeof bgMusic !== 'undefined') bgMusic.play().catch(() => {});
             lastFrameTime = performance.now();
         }
@@ -2279,6 +2287,18 @@ const Game3D = (() => {
             showComboToast(`📷 Kamera: ${CAMERA_NAMES[cameraMode]}`, '#38bdf8');
         });
         pauseBtn.addEventListener('click', togglePause);
+        if (pauseResumeBtn) pauseResumeBtn.addEventListener('click', () => { if (isPaused) togglePause(); });
+        if (pauseRestartBtn) pauseRestartBtn.addEventListener('click', () => {
+            if (pausePopup) pausePopup.classList.add('hidden');
+            isPaused = false;
+            pauseBtn.textContent = 'Pause';
+            startNewGame(currentLevel);
+        });
+        if (pauseQuitBtn) pauseQuitBtn.addEventListener('click', () => {
+            if (pausePopup) pausePopup.classList.add('hidden');
+            pauseBtn.textContent = 'Pause';
+            showMainMenu();
+        });
         headlightBtn.addEventListener('click', () => setHeadlight(!isHeadlightOn));
         // Already running in iOS/PWA Home-Screen Fullscreen -> hide redundant Fullscreen button!
         const isStandalonePWA = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches;
