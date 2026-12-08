@@ -1273,22 +1273,27 @@ const Game3D = (() => {
                     score += e.oncoming ? 40 : 20;
                 }
 
-                // Player collision check
+                // Player collision check (forgiving, rock-solid Roof Super-Jump!)
                 const dx = Math.abs(player.x - e.x);
                 const dz = Math.abs(player.z - e.z);
                 if (dx < (e.width * 0.5 + pHalfW) && dz < (e.length * 0.5 + pHalfL)) {
-                    const onRoof = !e.airborne && (player.y >= e.y + e.roofY - 0.65) && (player.vy <= 2.5);
-                    if (onRoof) {
-                        if (!e.bounced) {
+                    // Already bounced off this vehicle's roof -> stay 100% safe while flying away!
+                    if (e.bounced) {
+                        // Safe clearance after roof super-jump
+                    } else if (player.y >= e.y + e.roofY - 0.75) {
+                        // Safely above / landing on the roof! Trigger Roof Super-Jump when touching down or skimming roof
+                        if (!e.airborne && player.y <= e.y + e.roofY + 0.55 && player.vy <= 4.5) {
                             e.bounced = true;
                             e.scored = true;
                             score += 100;
+                            player.y = Math.max(player.y, e.y + e.roofY + 0.05);
                             triggerJump(1.42);
                             if (typeof playScore === 'function') playScore();
                             showComboToast('🚀 DACH-SUPERSPRUNG! +100', '#f59e0b');
-                            spawnBurst(player.x, player.y, player.z, 0xfacc15, 14, 7);
+                            spawnBurst(player.x, player.y, player.z, 0xfacc15, 16, 7);
                         }
-                    } else if (Math.abs(player.y - e.y) < e.height + 0.4) {
+                    } else if (player.y + 1.2 > e.y) {
+                        // Genuine front / rear / side body collision below roof level!
                         destroyVehicle(e, `💥 ${ENTITY_LABELS_DE[e.type] || 'AUTO'} ZERLEGT!`);
                         triggerCrash(`Kollision mit ${ENTITY_LABELS_DE[e.type] || e.type}!`);
                         activeEntities.splice(i, 1);
@@ -2159,11 +2164,27 @@ const Game3D = (() => {
         });
         pauseBtn.addEventListener('click', togglePause);
         headlightBtn.addEventListener('click', () => setHeadlight(!isHeadlightOn));
+        // Already running in iOS/PWA Home-Screen Fullscreen -> hide redundant Fullscreen button!
+        const isStandalonePWA = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches;
+        if (isStandalonePWA && fullscreenBtn) {
+            fullscreenBtn.classList.add('hidden');
+        }
+
         fullscreenBtn.addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
+            const docEl = document.documentElement;
+            const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+            const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+            if (isFs && exitFs) {
+                exitFs.call(document).catch(() => {});
+            } else if (reqFs) {
+                Promise.resolve(reqFs.call(docEl)).catch(() => {
+                    showBanner('📱 iPhone-Vollbild', 'In Safari unten auf Teilen (□↑) → „Zum Home-Bildschirm“ tippen!', '#38bdf8', 3600);
+                });
             } else {
-                document.exitFullscreen().catch(() => {});
+                // iPhone Safari does not allow JS requestFullscreen -> guide user to Home-Screen Fullscreen!
+                showBanner('📱 iPhone-Vollbild', 'In Safari unten auf Teilen (□↑) → „Zum Home-Bildschirm“ tippen!', '#38bdf8', 3600);
             }
         });
 

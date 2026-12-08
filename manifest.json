@@ -1,0 +1,9 @@
+{
+  "name": "Bohnen-Bike 3D",
+  "short_name": "Bohnen-Bike",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#111827",
+  "theme_color": "#111827"
+}

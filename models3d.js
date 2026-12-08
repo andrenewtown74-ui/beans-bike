@@ -148,44 +148,48 @@ const Models3D = (() => {
         upper.position.set(0, 0.25, 0.02);
         upperGroup.add(upper);
 
-        // Wide colorful Cartoon Schulranzen sitting on upper back (extra wide, same height so wiggly Popo stays in full view!)
+        // Wide colorful Cartoon Schulranzen positioned lower on the back so the head peeks cleanly above!
+        const ranzenGroup = new THREE.Group();
+        ranzenGroup.position.set(0, -0.14, -0.02);
+        upperGroup.add(ranzenGroup);
+
         const pack = box(0.50, 0.34, 0.19, '#2563eb', 1.10);
         pack.position.set(0, 0.25, -0.24);
-        upperGroup.add(pack);
+        ranzenGroup.add(pack);
 
         // Bright red top lid/flap across the wide Ranzen
         const flap = box(0.52, 0.09, 0.21, '#ef4444', 1.06);
         flap.position.set(0, 0.39, -0.24);
-        upperGroup.add(flap);
+        ranzenGroup.add(flap);
 
         // Two bright yellow schoolbag buckles/clasps on the back
         const buckleL = box(0.08, 0.10, 0.04, '#facc15', 1.14);
         buckleL.position.set(-0.14, 0.31, -0.345);
-        upperGroup.add(buckleL);
+        ranzenGroup.add(buckleL);
         const buckleR = buckleL.clone();
         buckleR.position.x = 0.14;
-        upperGroup.add(buckleR);
+        ranzenGroup.add(buckleR);
 
         // Classic bright orange/yellow safety reflector strip across the wide back!
         const reflector = box(0.42, 0.06, 0.03, '#fb923c', 1.08, { emissive: 0xf97316, emissiveIntensity: 0.35 });
         reflector.position.set(0, 0.16, -0.34);
-        upperGroup.add(reflector);
+        ranzenGroup.add(reflector);
 
         // Little green side pockets sticking out on both sides for extra wide Schulranzen charm
         const pocketL = box(0.06, 0.18, 0.14, '#22c55e', 1.12);
         pocketL.position.set(-0.27, 0.21, -0.24);
-        upperGroup.add(pocketL);
+        ranzenGroup.add(pocketL);
         const pocketR = pocketL.clone();
         pocketR.position.x = 0.27;
-        upperGroup.add(pocketR);
+        ranzenGroup.add(pocketR);
 
         // Colorful shoulder straps
-        const strapL = box(0.06, 0.26, 0.22, '#facc15', 1.08);
-        strapL.position.set(-0.19, 0.28, -0.10);
-        upperGroup.add(strapL);
+        const strapL = box(0.06, 0.24, 0.22, '#facc15', 1.08);
+        strapL.position.set(-0.19, 0.29, -0.09);
+        ranzenGroup.add(strapL);
         const strapR = strapL.clone();
         strapR.position.x = 0.19;
-        upperGroup.add(strapR);
+        ranzenGroup.add(strapR);
 
         // Cute black cartoon eyes on front of upper bean
         const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
