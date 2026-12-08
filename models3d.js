@@ -38,7 +38,11 @@ const Models3D = (() => {
         );
         m.castShadow = opts.castShadow !== false;
         m.receiveShadow = opts.receiveShadow !== false;
-        if (outlineScale > 0) T().addOutline(m, outlineScale);
+        if (outlineScale > 0) {
+            const out = T().addOutline(m, outlineScale);
+            // Scale cylinder outlines radially (X/Z) only, never stretching long tubes past their ends!
+            out.scale.set(outlineScale, 1.005, outlineScale);
+        }
         return m;
     }
 
@@ -369,12 +373,12 @@ const Models3D = (() => {
         spotLight.visible = false;
         frontAssembly.add(spotLight);
 
-        // Stretched-out Long Bike Frame Tubes
+        // Stretched-out Long Bike Frame Tubes (flush joints, zero protruding outline ends!)
         function addTube(p1, p2, r = 0.044, col = frameColor) {
             const v1 = new THREE.Vector3(...p1);
             const v2 = new THREE.Vector3(...p2);
             const len = v1.distanceTo(v2);
-            const m = cyl(r, r, len, 8, col, 1.18);
+            const m = cyl(r, r, len, 8, col, 1.24);
             m.position.copy(v1).add(v2).multiplyScalar(0.5);
             m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
             tiltGroup.add(m);
