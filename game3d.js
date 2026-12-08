@@ -46,6 +46,7 @@ const Game3D = (() => {
     const btnShowHighscores = document.getElementById('btn-show-highscores');
     const startLevelSelect = document.getElementById('start-level-select');
 
+    const tiltBtn = document.getElementById('tilt-btn');
     const cameraBtn = document.getElementById('camera-btn');
     const pauseBtn = document.getElementById('pause-btn');
     const headlightBtn = document.getElementById('headlight-btn');
@@ -118,7 +119,7 @@ const Game3D = (() => {
     let activeEntities = [];
     let activeParticles = [];
 
-    // Input state
+    // Input state (including optional Smartphone Tilt/Gyro Steering!)
     const input = {
         left: false,
         right: false,
@@ -126,6 +127,11 @@ const Game3D = (() => {
         brake: false,
         wheelie: false
     };
+    let isTiltEnabled = false;
+    let tiltListenerAttached = false;
+    let tiltRawAngle = 0;
+    let tiltZeroAngle = null;
+    let tiltSteer = 0; // smooth analog [-1..+1]: +1 = left, -1 = right
 
     let bannerTimeout = null;
     let lastFrameTime = performance.now();
@@ -148,6 +154,9 @@ const Game3D = (() => {
 
         if ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches) {
             touchControls.dataset.isTouch = 'true';
+            if (tiltBtn && typeof window.DeviceOrientationEvent !== 'undefined') {
+                tiltBtn.classList.remove('hidden');
+            }
         }
 
         requestAnimationFrame(loop);
@@ -910,6 +919,9 @@ const Game3D = (() => {
         let steerInput = 0;
         if (input.left) steerInput += 1;
         if (input.right) steerInput -= 1;
+        if (isTiltEnabled && steerInput === 0) {
+            steerInput = tiltSteer;
+        }
 
         if (player.slipTimer > 0) {
             // Pigeon poop slippery spin wobble!
@@ -2155,6 +2167,92 @@ const Game3D = (() => {
             namePopup.classList.add('hidden');
             showMainMenu();
         });
+
+        // Smartphone Tilt / Gyro Steering (works in Portrait & Landscape on iOS & Android over HTTPS!)
+        function handleDeviceOrientation(e) {
+            if (!isTiltEnabled) return;
+            const angle = (screen.orientation && typeof screen.orientation.angle === 'number')
+                ? screen.orientation.angle
+                : (typeof window.orientation === 'number' ? window.orientation : 0);
+
+            let tiltDeg = 0;
+            if (angle === 90) {
+                tiltDeg = e.beta || 0;
+            } else if (angle === -90 || angle === 270) {
+                tiltDeg = -(e.beta || 0);
+            } else if (angle === 180) {
+                tiltDeg = -(e.gamma || 0);
+            } else {
+                tiltDeg = e.gamma || 0;
+            }
+
+            tiltRawAngle = tiltDeg;
+            if (tiltZeroAngle === null) {
+                tiltZeroAngle = tiltDeg;
+            }
+
+            const delta = tiltDeg - tiltZeroAngle;
+            const deadzone = 3.5;
+            const maxAngle = 22.0;
+            let target = 0;
+            if (Math.abs(delta) > deadzone) {
+                const sign = delta > 0 ? 1 : -1;
+                const mag = Math.min(1, (Math.abs(delta) - deadzone) / (maxAngle - deadzone));
+                // Tilting left (delta < 0) -> steerInput > 0 (+X = screen left); tilting right -> steerInput < 0
+                target = -sign * mag;
+            }
+            tiltSteer += (target - tiltSteer) * 0.32;
+        }
+
+        window.addEventListener('orientationchange', () => {
+            tiltZeroAngle = null; // Re-calibrate neutral angle cleanly when rotating phone!
+        });
+
+        async function toggleTiltSteering() {
+            if (isTiltEnabled) {
+                isTiltEnabled = false;
+                tiltSteer = 0;
+                tiltZeroAngle = null;
+                if (tiltBtn) tiltBtn.textContent = '📱 Kippen: AUS';
+                const leftPad = document.querySelector('.touch-left');
+                if (leftPad) leftPad.style.opacity = '1';
+                showComboToast('📱 Kipp-Steuerung AUS', '#94a3b8');
+                return;
+            }
+
+            // iOS 13+ requires explicit permission call directly inside click/tap handler
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                try {
+                    const state = await DeviceOrientationEvent.requestPermission();
+                    if (state !== 'granted') {
+                        showBanner('📱 Sensor blockiert', 'Bitte Bewegungs- & Ausrichtungszugriff in Safari erlauben.', '#ef4444', 3000);
+                        return;
+                    }
+                } catch (err) {
+                    showBanner('📱 HTTPS benötigt', 'Kipp-Steuerung funktioniert auf iPhone über HTTPS (z. B. GitHub Pages).', '#f59e0b', 3200);
+                    return;
+                }
+            }
+
+            if (!tiltListenerAttached) {
+                window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+                tiltListenerAttached = true;
+            }
+            isTiltEnabled = true;
+            tiltZeroAngle = null; // Calibrates to current hand position on first reading!
+            if (tiltBtn) tiltBtn.textContent = '📱 Kippen: AN';
+            const leftPad = document.querySelector('.touch-left');
+            if (leftPad) leftPad.style.opacity = '0.35';
+            showComboToast('📱 Kipp-Steuerung AN! Handy neigen zum Lenken', '#22c55e');
+        }
+
+        if (tiltBtn) {
+            tiltBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleTiltSteering();
+            });
+        }
 
         // HUD buttons
         cameraBtn.addEventListener('click', () => {
