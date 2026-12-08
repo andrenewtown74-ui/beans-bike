@@ -43,7 +43,7 @@ Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo u
 * **`A` / `D`** oder **`←` / `→`**: Lenken
 * **`W` / `S`** oder **`↑` / `↓`**: Beschleunigen / Bremsen
 * **`Leertaste`** (oder **`N` / `M`**): Springen
-* **`Shift`**: Wheelie-Boost
+* **`2× Leertaste`** (Doppel-Space) oder **`Shift`**: **Stunt-Wheelie** (Vorderrad hoch + Tempo- & Punkte-Bonus!)
 * **`C`**: Kamera wechseln (`Verfolger` / `Schräg-Seite` / `Übersicht` / `Action`)
 * **`L`**: Scheinwerfer an/aus · **`P`**: Pause
 * **`1` bis `9`**: Entwickler-Levelsprung direkt ins gewünschte Level
@@ -53,7 +53,8 @@ Das Spiel erkennt Touch-Geräte automatisch (inkl. Hochformat-Weitwinkel und kom
 * **Linke / Rechte Displayhälfte halten:** Nach links bzw. rechts lenken.
 * **Weiter oben halten (obere Displayhälfte):** Schnell fahren / Gas (links oben = schnell + links, rechts oben = schnell + rechts, Mitte oben = Vollgas geradeaus).
 * **Unten Mitte halten:** Bremsen.
-* **Kurzes Tippen (überall oder mit zweitem Finger beim Lenken):** **Springen!**
+* **Linke + Rechte Seite gleichzeitig antippen/halten:** **Stunt-Wheelie** (Vorderrad hoch!)
+* **Kurzes Tippen:** **Springen!**
 * **Vollbild auf dem iPhone:** Seite in Safari öffnen → **Teilen (`□↑`)** → **„Zum Home-Bildschirm“** → über das App-Icon randlos im Vollbild starten.
 
 ### Klassische 2D-Version (`index2d.html`)

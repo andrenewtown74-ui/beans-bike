@@ -132,9 +132,14 @@ const Game3D = (() => {
         left: false,
         right: false,
         gas: false,
-        brake: false
+        brake: false,
+        wheelie: false
     };
     const activeTouchMap = new Map();
+    let lastSpaceTime = 0;
+    let doubleSpaceWheelieTimer = 0;
+    let wheelieScoreAccum = 0;
+    let wasWheelieActive = false;
 
     let bannerTimeout = null;
     let lastFrameTime = performance.now();
@@ -185,6 +190,10 @@ const Game3D = (() => {
         player.coyoteTimer = 0;
         player.jumpBuffer = 0;
         player.wheelieTimer = 0;
+        doubleSpaceWheelieTimer = 0;
+        wheelieScoreAccum = 0;
+        wasWheelieActive = false;
+        playerRig.tiltGroup.position.set(0, 0, 0);
         player.invulnTimer = 1.2;
         player.slipTimer = 0;
         player.mudTimer = 0;
@@ -268,7 +277,7 @@ const Game3D = (() => {
         hud.classList.remove('hidden');
         if (rearWarningsBox) rearWarningsBox.classList.remove('hidden');
         activeTouchMap.clear();
-        touchState.left = touchState.right = touchState.gas = touchState.brake = false;
+        touchState.left = touchState.right = touchState.gas = touchState.brake = touchState.wheelie = false;
 
         if (isTouchDevice && touchHint) {
             touchHint.classList.remove('hidden');
@@ -298,7 +307,7 @@ const Game3D = (() => {
         if (rearWarningsBox) rearWarningsBox.classList.add('hidden');
         if (touchHint) touchHint.classList.add('hidden');
         activeTouchMap.clear();
-        touchState.left = touchState.right = touchState.gas = touchState.brake = false;
+        touchState.left = touchState.right = touchState.gas = touchState.brake = touchState.wheelie = false;
         bannerBox.classList.add('hidden');
         uiLayer.classList.remove('hidden');
         if (typeof stopMusic === 'function') stopMusic();
@@ -885,6 +894,8 @@ const Game3D = (() => {
                     playerRig.shoeOnPedalL.visible = true;
                     playerRig.shoeOnPedalR.visible = true;
                     playerRig.tiltGroup.rotation.set(0, 0, 0);
+                    playerRig.tiltGroup.position.set(0, 0, 0);
+                    doubleSpaceWheelieTimer = 0;
                     if (crashBean) {
                         Engine3D.getScene().remove(crashBean);
                         crashBean = null;
@@ -912,17 +923,39 @@ const Game3D = (() => {
         if (player.slipTimer > 0) player.slipTimer -= dt;
         if (player.mudTimer > 0) player.mudTimer -= dt;
 
-        // Forward Speed (Keyboard OR Direct-Screen Touch!)
+        // Forward Speed & Stunt Wheelie (PC: Double-Space or Shift; Touch: Both Left + Right!)
         const isGasActive = input.gas || touchState.gas;
         const isBrakeActive = input.brake || touchState.brake;
+        if (doubleSpaceWheelieTimer > 0) doubleSpaceWheelieTimer = Math.max(0, doubleSpaceWheelieTimer - dt);
+        const isWheelieCommand = input.wheelie || touchState.wheelie || doubleSpaceWheelieTimer > 0;
+
         let targetSpeed = 20;
         if (isGasActive) targetSpeed = 30;
         else if (isBrakeActive) targetSpeed = 10;
-        if (input.wheelie && player.onGround) {
-            targetSpeed += 4.5;
-            player.wheelieTimer = Math.min(1, player.wheelieTimer + dt * 5);
+
+        if (isWheelieCommand && player.onGround) {
+            targetSpeed += 5.5;
+            player.wheelieTimer = Math.min(1, player.wheelieTimer + dt * 6.5);
+            if (!wasWheelieActive) {
+                wasWheelieActive = true;
+                showComboToast('🔥 WHEEEELIE!!', '#f97316');
+                if (typeof playJump === 'function') playJump();
+            }
+            // Rear-tire stunt sparks & live Wheelie style bonus points!
+            if (Math.random() < 0.45) {
+                spawnBurst(player.x, player.y + 0.12, player.z - 1.35, Math.random() > 0.4 ? 0xfacc15 : 0xf97316, 1, 3.5);
+            }
+            wheelieScoreAccum += dt;
+            if (wheelieScoreAccum >= 0.45) {
+                wheelieScoreAccum -= 0.45;
+                score += 15;
+            }
         } else {
-            player.wheelieTimer = Math.max(0, player.wheelieTimer - dt * 5);
+            player.wheelieTimer = Math.max(0, player.wheelieTimer - dt * 5.5);
+            if (player.wheelieTimer <= 0.05) {
+                wasWheelieActive = false;
+                wheelieScoreAccum = 0;
+            }
         }
         if (player.mudTimer > 0) targetSpeed *= 0.55;
 
@@ -982,13 +1015,20 @@ const Game3D = (() => {
         const slopeAngle = Math.atan(Levels3D.getTerrainSlope(player.z));
         let targetPitch = -slopeAngle;
         if (!player.onGround) {
-            targetPitch = -Math.max(-0.45, Math.min(0.45, player.vy * 0.035));
-        } else if (player.wheelieTimer > 0.05) {
-            targetPitch = -0.42 * player.wheelieTimer;
+            targetPitch = -Math.max(-0.55, Math.min(0.55, player.vy * 0.038));
+        } else if (player.wheelieTimer > 0.02) {
+            // Dramatic sky-high 38° stunt wheelie!
+            targetPitch = -slopeAngle - 0.66 * player.wheelieTimer;
         }
-        player.pitch += (targetPitch - player.pitch) * Math.min(1, dt * 10);
+        player.pitch += (targetPitch - player.pitch) * Math.min(1, dt * 11);
+
+        // Keep rear wheel axle (y=0.48, z=-1.35) glued cleanly to the road during wheelie pitch-up!
+        const wheelieLiftY = player.onGround
+            ? Math.max(0, 0.48 - (0.48 * Math.cos(player.pitch) + 1.35 * Math.sin(player.pitch)))
+            : 0;
 
         playerRig.root.position.set(player.x, player.y, player.z);
+        playerRig.tiltGroup.position.set(0, wheelieLiftY, 0);
         playerRig.tiltGroup.rotation.z = player.lean;
         playerRig.tiltGroup.rotation.x = player.pitch;
         playerRig.tiltGroup.rotation.y = player.slipTimer > 0 ? Math.sin(timeSec * 18) * 0.65 : 0;
@@ -1001,7 +1041,7 @@ const Game3D = (() => {
         playerRig.crank.rotation.x += wheelSpin * 0.72;
         player.pedalPhase += wheelSpin * 0.72;
 
-        const energy = Math.min(1.8, (player.speed / 18) + (input.wheelie ? 0.45 : 0) + (!player.onGround ? 0.35 : 0));
+        const energy = Math.min(2.0, (player.speed / 18) + (player.wheelieTimer * 0.65) + (!player.onGround ? 0.35 : 0));
         animateBeanWiggle(player.pedalPhase, energy, timeSec);
         updateLongArms(dt, timeSec, false);
 
@@ -1945,8 +1985,8 @@ const Game3D = (() => {
         // Accelerating -> Bean pulls FAR AWAY from camera!
         // Braking -> Bean pulls MAXIMALLY CLOSE right up to the camera!
         let targetDistOffset = 0;
-        if (input.gas || touchState.gas || input.wheelie) {
-            targetDistOffset = input.wheelie ? 4.4 : 3.4;
+        if (input.gas || touchState.gas || player.wheelieTimer > 0.15) {
+            targetDistOffset = player.wheelieTimer > 0.15 ? 4.2 : 3.4;
         } else if (input.brake || touchState.brake) {
             targetDistOffset = -2.7;
         } else {
@@ -2103,8 +2143,20 @@ const Game3D = (() => {
 
             if (e.code === 'Space' || e.code === 'KeyM' || e.code === 'KeyN') {
                 e.preventDefault();
-                if (isRunning && !isPaused && !isCrashing) {
-                    player.jumpBuffer = 0.14;
+                if (!e.repeat && isRunning && !isPaused && !isCrashing) {
+                    const now = performance.now();
+                    if (e.code === 'Space' && (now - lastSpaceTime) < 360) {
+                        // DOUBLE-SPACE -> STUNT WHEELIE!
+                        doubleSpaceWheelieTimer = 2.4;
+                        player.jumpBuffer = 0;
+                        if (!player.onGround && player.vy > 0) {
+                            player.vy = -2.0;
+                        }
+                        lastSpaceTime = 0;
+                    } else {
+                        if (e.code === 'Space') lastSpaceTime = now;
+                        player.jumpBuffer = 0.14;
+                    }
                 }
             }
 
@@ -2239,29 +2291,40 @@ const Game3D = (() => {
             touchState.right = false;
             touchState.gas = false;
             touchState.brake = false;
+            touchState.wheelie = false;
 
             const w = window.innerWidth || 1;
             const h = window.innerHeight || 1;
+            let hasLeftHalf = false;
+            let hasRightHalf = false;
 
             activeTouchMap.forEach((t) => {
                 const nx = t.x / w;
                 const ny = t.y / h;
 
+                if (nx < 0.5) hasLeftHalf = true;
+                else hasRightHalf = true;
+
                 // Upper zone -> Gas (fast)!
                 if (ny < 0.45) {
                     touchState.gas = true;
-                    // In upper zone: left/right steer outside a clean center straight-gas band (38%..62%)
                     if (nx < 0.38) touchState.left = true;
                     else if (nx > 0.62) touchState.right = true;
                 } else if (ny > 0.80 && nx >= 0.36 && nx <= 0.64) {
                     // Bottom center -> Brake
                     touchState.brake = true;
                 } else {
-                    // Main steering halves: left half -> Left, right half -> Right
                     if (nx < 0.5) touchState.left = true;
                     else touchState.right = true;
                 }
             });
+
+            // BOTH left AND right sides touched simultaneously -> WHEELIE! (Vorderrad hoch!)
+            if (hasLeftHalf && hasRightHalf) {
+                touchState.wheelie = true;
+                touchState.left = false;
+                touchState.right = false;
+            }
         }
 
         viewport.addEventListener('touchstart', (e) => {
@@ -2269,7 +2332,6 @@ const Game3D = (() => {
             e.preventDefault();
             isTouchDevice = true;
             const now = performance.now();
-            const hadExistingTouch = activeTouchMap.size > 0;
 
             for (let i = 0; i < e.changedTouches.length; i++) {
                 const t = e.changedTouches[i];
@@ -2281,11 +2343,6 @@ const Game3D = (() => {
                     startTime: now
                 });
                 spawnTouchRipple(t.clientX, t.clientY);
-
-                // Instant zero-latency JUMP when tapping a 2nd finger while already steering/holding gas!
-                if (hadExistingTouch && !isCrashing) {
-                    player.jumpBuffer = 0.16;
-                }
             }
             recomputeDirectTouchState();
         }, { passive: false });
@@ -2317,8 +2374,8 @@ const Game3D = (() => {
                 if (rec) {
                     const dur = now - rec.startTime;
                     const moved = Math.hypot(t.clientX - rec.startX, t.clientY - rec.startY);
-                    // Short clean tap anywhere on the display -> JUMP!
-                    if (!isPaused && !isCrashing && dur < 240 && moved < 28) {
+                    // Short clean single tap -> JUMP! (Don't misfire jump when releasing a 2-finger Wheelie!)
+                    if (!isPaused && !isCrashing && !touchState.wheelie && dur < 240 && moved < 28) {
                         player.jumpBuffer = 0.16;
                     }
                     activeTouchMap.delete(t.identifier);
