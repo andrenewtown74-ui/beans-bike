@@ -279,6 +279,10 @@ const Engine3D = (() => {
             roadFill = '#292524';
             stripeColor = '#f97316';
             borderColor = '#ff4500';
+        } else if (themeKey === 'rainbow') {
+            roadFill = '#a855f7';
+            stripeColor = '#ffffff';
+            borderColor = '#ffffff';
         }
 
         ctx.fillStyle = roadFill;
@@ -330,6 +334,26 @@ const Engine3D = (() => {
             for (let y = 18; y < 512; y += 110) {
                 ctx.fillRect(168, y, 8, 48);
                 ctx.fillRect(336, y, 8, 48);
+            }
+        } else if (themeKey === 'rainbow') {
+            // Iconic 6-stripe vibrant Cartoon Rainbow Road with sparkling white stars!
+            const bands = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'];
+            const bw = 488 / bands.length;
+            bands.forEach((col, idx) => {
+                ctx.fillStyle = col;
+                ctx.fillRect(12 + idx * bw, 0, Math.ceil(bw) + 1, 512);
+            });
+            // Subtle white star sparkles & lane guides
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            for (let i = 0; i < 24; i++) {
+                const sx = 24 + ((i * 97) % 464);
+                const sy = (i * 67) % 496;
+                ctx.fillRect(sx, sy, 6, 6);
+            }
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            for (let y = 16; y < 512; y += 96) {
+                ctx.fillRect(168, y, 6, 42);
+                ctx.fillRect(338, y, 6, 42);
             }
         } else {
             // Cartoon pebbles / speckles
@@ -418,6 +442,11 @@ const Engine3D = (() => {
             ambientLight.intensity = 0.28;
             sunLight.intensity = 1.15;
             sunLight.color.set('#fb923c');
+        } else if (levelConfig.key === 'rainbow') {
+            hemiLight.intensity = 0.88;
+            ambientLight.intensity = 0.35;
+            sunLight.intensity = 1.15;
+            sunLight.color.set('#fef9c3');
         } else {
             hemiLight.intensity = 0.76;
             ambientLight.intensity = 0.25;
@@ -431,7 +460,7 @@ const Engine3D = (() => {
             sunMesh.material.color.set(t.sun.color || '#FFD700');
         }
         moonEarthMesh.visible = (levelConfig.key === 'moon');
-        starPoints.visible = (levelConfig.key === 'moon' || levelConfig.key === 'stadium');
+        starPoints.visible = (levelConfig.key === 'moon' || levelConfig.key === 'stadium' || levelConfig.key === 'rainbow');
 
         const clouds = skyGroup.getObjectByName('clouds');
         if (clouds) {
@@ -446,9 +475,9 @@ const Engine3D = (() => {
             scene.remove(weatherGroup);
             weatherGroup = null;
         }
-        if (themeKey !== 'snow' && themeKey !== 'jungle' && themeKey !== 'volcano') return;
+        if (themeKey !== 'snow' && themeKey !== 'jungle' && themeKey !== 'volcano' && themeKey !== 'rainbow') return;
 
-        const count = themeKey === 'snow' ? 240 : (themeKey === 'volcano' ? 220 : 280);
+        const count = themeKey === 'snow' ? 240 : (themeKey === 'volcano' || themeKey === 'rainbow' ? 220 : 280);
         const geo = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
@@ -459,10 +488,10 @@ const Engine3D = (() => {
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
         const mat = new THREE.PointsMaterial({
-            color: themeKey === 'snow' ? 0xffffff : (themeKey === 'volcano' ? 0xf97316 : 0xbae6fd),
-            size: themeKey === 'snow' ? 0.45 : (themeKey === 'volcano' ? 0.44 : 0.28),
+            color: themeKey === 'snow' ? 0xffffff : (themeKey === 'volcano' ? 0xf97316 : (themeKey === 'rainbow' ? 0xfef08a : 0xbae6fd)),
+            size: themeKey === 'snow' ? 0.45 : (themeKey === 'volcano' || themeKey === 'rainbow' ? 0.46 : 0.28),
             transparent: true,
-            opacity: themeKey === 'snow' ? 0.92 : (themeKey === 'volcano' ? 0.9 : 0.65)
+            opacity: themeKey === 'snow' ? 0.92 : (themeKey === 'volcano' || themeKey === 'rainbow' ? 0.92 : 0.65)
         });
 
         weatherGroup = new THREE.Points(geo, mat);
@@ -474,7 +503,7 @@ const Engine3D = (() => {
         if (!weatherGroup) return;
         const wType = weatherGroup.userData.type;
         const isRain = wType === 'jungle';
-        const isVolcano = wType === 'volcano';
+        const isRising = (wType === 'volcano' || wType === 'rainbow');
         // Rain intervals in jungle just like original!
         if (isRain) {
             const rainPhase = Math.sin(timeSec * 0.22);
@@ -483,11 +512,11 @@ const Engine3D = (() => {
         }
         weatherGroup.position.z = playerZ;
         const pos = weatherGroup.geometry.attributes.position;
-        const fallSpeed = isRain ? 28 : (isVolcano ? -4.2 : 5.5);
+        const fallSpeed = isRain ? 28 : (isRising ? -3.8 : 5.5);
         for (let i = 0; i < pos.count; i++) {
             let y = pos.getY(i) - fallSpeed * dt;
             let x = pos.getX(i) + (isRain ? -3.0 : Math.sin(timeSec * 2.5 + i) * 1.8) * dt;
-            if (isVolcano) {
+            if (isRising) {
                 if (y > 24) {
                     y = 0.5 + Math.random() * 2;
                     x = (Math.random() - 0.5) * 48;

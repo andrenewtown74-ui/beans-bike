@@ -217,7 +217,8 @@ const Levels3D = (() => {
         9: {
             key: 'volcano',
             name: 'Vulkan',
-            music: 'Overtime_Rush.mp3',
+            music: 'Magma_Wheelie_Rush.mp3',
+            fallbackMusic: 'Overtime_Rush.mp3',
             theme: { skyColor: '#450a0a', groundColor: '#1c1917', surfaceColor: '#292524', sun: { active: true, color: '#f97316' }, headlightOn: false },
             physics: { gravity: 31, jumpVelocity: 15.6, terrainType: 'wavy', amp1: 1.9, freq1: 0.028, amp2: 0.85, freq2: 0.065, levelLength: 640 },
             fallbackObjects: [
@@ -243,6 +244,39 @@ const Levels3D = (() => {
                 { id: 19, spawnDistance: 6200, type: 'fireball', speed: 3.0 },
                 { id: 20, spawnDistance: 6650, type: 'monster_truck', speed: 2.8, color: '#f97316' },
                 { id: 21, spawnDistance: 7050, type: 'phoenix', spawnY: 40, speed: 2.0 }
+            ]
+        },
+        10: {
+            key: 'rainbow',
+            name: 'Regenbogen',
+            music: 'Rainbow_Cloud_Rush.mp3',
+            fallbackMusic: 'Overtime_Rush.mp3',
+            theme: { skyColor: '#1e1b4b', groundColor: '#312e81', surfaceColor: '#facc15', sun: { active: true, color: '#fef08a' }, headlightOn: false },
+            physics: { gravity: 25, jumpVelocity: 15.8, terrainType: 'wavy', amp1: 2.2, freq1: 0.022, amp2: 0.95, freq2: 0.052, levelLength: 640 },
+            fallbackObjects: [
+                { id: 0, spawnDistance: 300, type: 'star_ring' },
+                { id: 1, spawnDistance: 550, type: 'ufo', speed: 1.8, color: '#38bdf8' },
+                { id: 2, spawnDistance: 850, type: 'shooting_star', spawnY: 55, speed: 1.6 },
+                { id: 3, spawnDistance: 1150, type: 'ramp', width: 75, height: 34, color: '#f472b6' },
+                { id: 4, spawnDistance: 1320, type: 'star_ring' },
+                { id: 5, spawnDistance: 1650, type: 'ufo', speed: 2.2, color: '#a855f7' },
+                { id: 6, spawnDistance: 1950, type: 'shooting_star', spawnY: 45, speed: 1.8 },
+                { id: 7, spawnDistance: 2250, type: 'ramp', width: 80, height: 35, color: '#38bdf8' },
+                { id: 8, spawnDistance: 2380, type: 'chasm', width: 120 },
+                { id: 9, spawnDistance: 2700, type: 'ufo', speed: 2.5, color: '#22c55e' },
+                { id: 10, spawnDistance: 3000, type: 'star_ring' },
+                { id: 11, spawnDistance: 3300, type: 'shooting_star', spawnY: 60, speed: 2.0 },
+                { id: 12, spawnDistance: 3650, type: 'ufo', speed: 2.4, color: '#facc15' },
+                { id: 13, spawnDistance: 4000, type: 'ramp', width: 85, height: 38, color: '#f472b6' },
+                { id: 14, spawnDistance: 4180, type: 'star_ring' },
+                { id: 15, spawnDistance: 4500, type: 'shooting_star', spawnY: 40, speed: 2.1 },
+                { id: 16, spawnDistance: 4850, type: 'ufo', speed: 2.7, color: '#38bdf8' },
+                { id: 17, spawnDistance: 5200, type: 'ramp', width: 85, height: 38, color: '#22c55e' },
+                { id: 18, spawnDistance: 5340, type: 'chasm', width: 135 },
+                { id: 19, spawnDistance: 5700, type: 'star_ring' },
+                { id: 20, spawnDistance: 6050, type: 'ufo', speed: 2.9, color: '#f472b6' },
+                { id: 21, spawnDistance: 6450, type: 'shooting_star', spawnY: 55, speed: 2.3 },
+                { id: 22, spawnDistance: 6900, type: 'star_ring' }
             ]
         }
     };
@@ -275,7 +309,7 @@ const Levels3D = (() => {
     }
 
     async function loadLevel(levelNum) {
-        const clamped = Math.max(1, Math.min(9, levelNum));
+        const clamped = Math.max(1, Math.min(10, levelNum));
         const meta = JSON.parse(JSON.stringify(LEVEL_META[clamped]));
 
         // Try loading live JSON files from repo (works on HTTP server), fallback cleanly if file://
@@ -347,13 +381,14 @@ const Levels3D = (() => {
         roadMesh.receiveShadow = true;
         worldGroup.add(roadMesh);
 
-        // 2) Wide outer ground plane flanking the road
+        // 2) Wide outer ground plane flanking the road (hidden in Level 10 Rainbow Road so it FLOATS in the sky!)
         const groundGeo = new THREE.PlaneGeometry(240, ROAD_LEN, 8, ROAD_SEGS);
         groundGeo.rotateX(-Math.PI / 2);
         const groundMat = Engine3D.toonMaterial(activeConfig.theme.groundColor);
         groundMesh = new THREE.Mesh(groundGeo, groundMat);
         groundMesh.position.y = -0.18;
         groundMesh.receiveShadow = true;
+        groundMesh.visible = (activeConfig.key !== 'rainbow');
         worldGroup.add(groundMesh);
 
         // 3) Turquoise Ocean along the right side in Level 7 (Beach) OR Bubbling Molten Lava Sea in Level 9 (Volcano)!
@@ -383,6 +418,26 @@ const Levels3D = (() => {
                 arch.userData.zPos = -10 + i * 16;
                 worldGroup.add(arch);
                 sceneryItems.push(arch);
+            }
+        } else if (key === 'rainbow') {
+            // Giant 3D Rainbow Arches overhead + Floating Cloud Islands beside & below the Rainbow Road!
+            for (let i = 0; i < 6; i++) {
+                const arch = Models3D.createRainbowArch();
+                arch.userData.side = 0;
+                arch.userData.xOffset = 0;
+                arch.userData.zPos = 10 + i * 36;
+                worldGroup.add(arch);
+                sceneryItems.push(arch);
+            }
+            for (let i = 0; i < 24; i++) {
+                const side = (i % 2 === 0) ? -1 : 1;
+                const island = Models3D.createCloudIsland();
+                island.userData.side = side;
+                island.userData.xOffset = side * (HALF_ROAD + 7 + Math.random() * 20);
+                island.userData.yOffset = -3.5 + Math.random() * 9.5;
+                island.userData.zPos = -10 + i * 9.2;
+                worldGroup.add(island);
+                sceneryItems.push(island);
             }
         } else if (key === 'stadium') {
             for (let i = 0; i < 12; i++) {
@@ -531,7 +586,7 @@ const Levels3D = (() => {
             const wz = item.userData.zPos;
             item.position.set(
                 item.userData.xOffset,
-                getTerrainHeight(wz) - 0.1,
+                getTerrainHeight(wz) - 0.1 + (item.userData.yOffset || 0),
                 wz
             );
         }

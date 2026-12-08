@@ -9,7 +9,7 @@ Ein physikbasiertes **Third-Person-3D-Browserspiel** im knalligen **Cartoon-/Too
 ---
 
 ## 🌟 Spielbeschreibung
-Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo und überlangen **Schlapper-Armen** auf einem gestreckten Kult-Fahrrad durch **9 verrückte 3D-Welten**:
+Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo und überlangen **Schlapper-Armen** auf einem gestreckten Kult-Fahrrad durch **10 verrückte 3D-Welten**:
 
 1. **Wald** — Grüne Wiesen, Häuser, Autos, Wespen, Vögel & Rampen
 2. **Schnee** — Hügelige Winterpiste, Schneefall, Eisblöcke & Pistenraupen
@@ -20,6 +20,7 @@ Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo u
 7. **Strand** — Wellige Dünen, Palmen, Pelikane & Lagunen mit springenden Haien
 8. **Stadion** — Flutlicht-Fußballstadion mit jubelnden Tribünen-Fans, Fußbällen, Stürmern, Torwarten & befahrbaren Toren
 9. **Vulkan-Insel** — Ausbrechende Vulkane, glühende Lava-Gräben, Monster-Trucks, Feuerbälle, Stunt-Rampen & Vulkan-Phönixe (*Soundtrack: Overtime Rush*)
+10. **Regenbogen-Wolkenstraße (Finale)** — Schwebende 6-Farben-Regenbogen-Piste hoch über Wolkeninseln, riesige 3D-Regenbogenbögen, UFOs, goldene Bonus-Ringe & Sternschnuppen!
 
 ---
 
@@ -46,7 +47,7 @@ Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo u
 * **`2× Leertaste`** (Doppel-Space) oder **`Shift`**: **Stunt-Wheelie** (Vorderrad hoch + Tempo- & Punkte-Bonus!)
 * **`C`**: Kamera wechseln (`Verfolger` / `Schräg-Seite` / `Übersicht` / `Action`)
 * **`L`**: Scheinwerfer an/aus · **`P`**: Pause
-* **`1` bis `9`**: Entwickler-Levelsprung direkt ins gewünschte Level
+* **`1` bis `9` / `0`**: Entwickler-Levelsprung direkt ins gewünschte Level (`0` = Level 10 Regenbogen)
 
 ### Smartphone & Tablet (Direkt-Touch auf dem Display)
 Das Spiel erkennt Touch-Geräte automatisch (inkl. Hochformat-Weitwinkel und kompaktem Handy-HUD — ganz ohne überladene Buttons):

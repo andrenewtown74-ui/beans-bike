@@ -221,8 +221,17 @@ const Game3D = (() => {
         // Automatic headlight in dark levels (Moon & Cave)
         setHeadlight(!!config.theme.headlightOn);
 
-        // Load level music
+        // Load level music (with automatic fallback if custom Level 9/10 MP3 isn't added yet!)
         if (typeof bgMusic !== 'undefined' && config.music) {
+            bgMusic.onerror = () => {
+                if (config.fallbackMusic && !bgMusic.src.endsWith(config.fallbackMusic)) {
+                    bgMusic.onerror = null;
+                    bgMusic.src = config.fallbackMusic;
+                    if (isRunning && !isPaused) {
+                        bgMusic.play().catch(() => {});
+                    }
+                }
+            };
             bgMusic.src = config.music;
             if (playMusicNow) {
                 bgMusic.currentTime = 0;
@@ -337,10 +346,10 @@ const Game3D = (() => {
     }
 
     // ==================== ENTITY SPAWNING ====================
-    const MAX_LEVEL = 9;
-    const VEHICLE_TYPES = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'taxi', 'uber', 'monster_truck'];
+    const MAX_LEVEL = 10;
+    const VEHICLE_TYPES = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'taxi', 'uber', 'monster_truck', 'ufo'];
     const ONCOMING_TYPES = ['cyclist', 'escooter', 'striker', 'goalkeeper'];
-    const CATCHABLE_TYPES = ['wasp', 'bird', 'pigeon', 'pelican', 'bat', 'monkey', 'soccer_ball', 'phoenix'];
+    const CATCHABLE_TYPES = ['wasp', 'bird', 'pigeon', 'pelican', 'bat', 'monkey', 'soccer_ball', 'phoenix', 'shooting_star'];
     const FALLING_TYPES = ['meteorite', 'falling_rock', 'fireball'];
     const ROAD_OBS_TYPES = ['block', 'ice_block', 'round', 'ramp', 'crater', 'mud', 'chasm', 'water', 'liana_bridge'];
 
@@ -457,6 +466,19 @@ const Game3D = (() => {
                 height: 1.7,
                 length: isVeh ? 2.0 : 1.1,
                 phase: Math.random() * Math.PI * 2,
+                scored: false
+            });
+        } else if (type === 'star_ring') {
+            const mesh = Models3D.createAnimalOrHazard('star_ring');
+            mesh.position.set(laneX * 0.5, groundY, spawnZ);
+            entityGroup.add(mesh);
+            activeEntities.push({
+                kind: 'star_ring',
+                type,
+                mesh,
+                x: laneX * 0.5,
+                y: groundY,
+                z: spawnZ,
                 scored: false
             });
         } else if (type === 'soccer_goal') {
@@ -1076,6 +1098,7 @@ const Game3D = (() => {
         taxi: 'Pariser Taxi',
         uber: 'Uber',
         monster_truck: 'Monster-Truck',
+        ufo: 'UFO',
         cyclist: 'Radfahrer',
         escooter: 'E-Roller',
         striker: 'Stürmer',
@@ -1403,6 +1426,20 @@ const Game3D = (() => {
                 if (dx < (e.width * 0.5 + pHalfW) && dz < (e.length * 0.5 + pHalfL) && player.y < e.y + e.height - 0.25) {
                     triggerCrash(`Zusammenstoß mit ${ENTITY_LABELS_DE[e.type] || e.type}!`);
                 }
+            } else if (e.kind === 'star_ring') {
+                // Giant spinning Golden Rainbow Bonus Ring -> ride or jump through for +150 & Speed Boost!
+                const sr = e.mesh.getObjectByName('spinRing');
+                if (sr) sr.rotation.z += dt * 2.2;
+                if (!e.scored && Math.abs(player.z - e.z) < 1.5 && Math.abs(player.x - e.x) < 2.6 && Math.abs((player.y + 1.2) - (e.y + 2.65)) < 2.7) {
+                    e.scored = true;
+                    score += 150;
+                    player.speed = Math.min(36, player.speed + 8);
+                    if (typeof playScore === 'function') playScore();
+                    showComboToast('🌟 REGENBOGEN-RING! +150', '#facc15');
+                    ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6'].forEach((c) => {
+                        spawnBurst(e.x, e.y + 2.5, e.z, c, 5, 9);
+                    });
+                }
             } else if (e.kind === 'goal') {
                 // Level 8 ride-through football goal!
                 if (!e.scored && Math.abs(player.z - e.z) < 1.2) {
@@ -1460,8 +1497,9 @@ const Game3D = (() => {
                     spawnBurst(e.x, e.y, e.z, 0x7dd3fc, 10, 5);
                     showComboToast(
                         e.type === 'soccer_ball' ? `⚽ BALL GEKICKT! +${pts}` :
-                        (e.type === 'phoenix' ? `🔥 PHÖNIX-BLASE x${combo}! +${pts}` : `🫧 SEIFENBLASE x${combo}! +${pts}`),
-                        e.type === 'phoenix' ? '#f97316' : '#f472b6'
+                        (e.type === 'phoenix' ? `🔥 PHÖNIX-BLASE x${combo}! +${pts}` :
+                        (e.type === 'shooting_star' ? `⭐ STERNSCHNUPPE x${combo}! +${pts}` : `🫧 SEIFENBLASE x${combo}! +${pts}`)),
+                        e.type === 'phoenix' ? '#f97316' : (e.type === 'shooting_star' ? '#facc15' : '#f472b6')
                     );
                 }
             } else if (e.kind === 'falling') {
@@ -2174,9 +2212,9 @@ const Game3D = (() => {
                 setHeadlight(!isHeadlightOn);
             }
 
-            // Developer level cheat keys 1–9
-            if (isRunning && e.key >= '1' && e.key <= '9') {
-                const lvl = parseInt(e.key, 10);
+            // Developer level cheat keys 1–9 + 0 for Level 10!
+            if (isRunning && ((e.key >= '1' && e.key <= '9') || e.key === '0')) {
+                const lvl = e.key === '0' ? 10 : parseInt(e.key, 10);
                 loadAndPrepareLevel(lvl, true).then(() => {
                     const cfg = Levels3D.getActiveConfig();
                     showBanner(`LEVEL ${lvl}: ${cfg.name.toUpperCase()}`, 'Level-Sprung aktiviert!', '#ffe047', 1600);

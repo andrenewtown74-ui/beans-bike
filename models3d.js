@@ -573,6 +573,29 @@ const Models3D = (() => {
             spare.rotation.x = Math.PI / 2;
             spare.position.set(0, 0.95, -2.0);
             g.add(body, hood, roof, spare);
+        } else if (type === 'ufo') {
+            width = 3.0; height = 1.75; length = 3.2; roofY = 1.8;
+            const saucerCol = color || '#38bdf8';
+            const disc = cyl(1.25, 1.55, 0.48, 16, '#94a3b8', 1.07);
+            disc.position.y = 0.95;
+            const rim = new THREE.Mesh(
+                new THREE.TorusGeometry(1.48, 0.16, 8, 16),
+                T().toonMaterial(saucerCol, { emissive: 0x38bdf8, emissiveIntensity: 0.45 })
+            );
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.92;
+            rim.name = 'spinPart';
+            T().addOutline(rim, 1.08);
+            const dome = sphere(0.88, 14, '#7dd3fc', 1.07, { transparent: true, opacity: 0.85, emissive: 0x38bdf8, emissiveIntensity: 0.4 });
+            dome.scale.set(1, 0.72, 1);
+            dome.position.y = 1.25;
+            // Little green alien head peeking inside dome!
+            const alien = sphere(0.32, 10, '#22c55e', 1.12);
+            alien.position.y = 1.28;
+            // Glowing hover tractor ring underneath
+            const hoverGlow = cyl(0.75, 1.15, 0.55, 12, '#facc15', 0, { transparent: true, opacity: 0.35, emissive: 0xfacc15, emissiveIntensity: 0.9 });
+            hoverGlow.position.y = 0.35;
+            g.add(disc, rim, dome, alien, hoverGlow);
         } else if (type === 'monster_truck') {
             width = 3.1; height = 2.45; length = 4.9; roofY = 2.48;
             // HUGE oversized chunky monster truck wheels!
@@ -881,6 +904,38 @@ const Models3D = (() => {
                 g.add(gloveL, gloveR);
             }
             radius = 0.95;
+        } else if (type === 'shooting_star') {
+            // Bright cartoon 3D golden star with glowing sparkle tail!
+            const starCore = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.62, 0),
+                T().toonMaterial('#facc15', { emissive: 0xfef08a, emissiveIntensity: 0.85 })
+            );
+            T().addOutline(starCore, 1.12);
+            const starCross = starCore.clone();
+            starCross.rotation.set(Math.PI / 4, Math.PI / 4, 0);
+            const tail = cone(0.35, 1.8, 8, '#f472b6', 0, { transparent: true, opacity: 0.7, emissive: 0xf472b6, emissiveIntensity: 0.8 });
+            tail.rotation.x = -Math.PI / 2;
+            tail.position.z = -1.1;
+            g.add(starCore, starCross, tail);
+            radius = 0.95;
+        } else if (type === 'star_ring') {
+            // Giant ride-through spinning golden Rainbow-Road Bonus Ring!
+            const ring = new THREE.Mesh(
+                new THREE.TorusGeometry(2.45, 0.28, 12, 24),
+                T().toonMaterial('#facc15', { emissive: 0xf59e0b, emissiveIntensity: 0.65 })
+            );
+            ring.position.y = 2.65;
+            T().addOutline(ring, 1.07);
+            ring.name = 'spinRing';
+            // 4 little rainbow star jewels around the ring
+            ['#ef4444', '#22c55e', '#38bdf8', '#f472b6'].forEach((c, idx) => {
+                const a = (idx / 4) * Math.PI * 2;
+                const gem = sphere(0.28, 8, c, 1.14, { emissive: 0xffffff, emissiveIntensity: 0.3 });
+                gem.position.set(Math.cos(a) * 2.45, Math.sin(a) * 2.45, 0);
+                ring.add(gem);
+            });
+            g.add(ring);
+            radius = 2.6;
         } else if (type === 'soccer_goal') {
             // Huge ride-through 3D football goal across the road!
             const postMat = T().toonMaterial('#ffffff');
@@ -1231,6 +1286,53 @@ const Models3D = (() => {
         return g;
     }
 
+    function createRainbowArch() {
+        const g = new THREE.Group();
+        const cols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'];
+        cols.forEach((col, i) => {
+            const r = 22.0 - i * 0.82;
+            const arc = new THREE.Mesh(
+                new THREE.TorusGeometry(r, 0.44, 8, 28, Math.PI),
+                T().toonMaterial(col, { emissive: col, emissiveIntensity: 0.22 })
+            );
+            arc.position.y = 0.0;
+            g.add(arc);
+        });
+        // Fluffy cartoon cloud pedestals wide outside the road so jumps never clip the arch!
+        [-19.5, 19.5].forEach((cx) => {
+            const c1 = sphere(3.4, 10, '#ffffff', 1.07);
+            c1.position.set(cx, 0.4, 0);
+            const c2 = sphere(2.5, 8, '#ffffff', 1.07);
+            c2.position.set(cx + (cx > 0 ? 2.2 : -2.2), -0.3, 0.9);
+            g.add(c1, c2);
+        });
+        return g;
+    }
+
+    function createCloudIsland() {
+        const g = new THREE.Group();
+        const puffs = [
+            [0, 0, 0, 3.2],
+            [-2.4, -0.4, 0.4, 2.3],
+            [2.5, -0.3, -0.3, 2.5],
+            [0.8, 1.1, 0.1, 2.1]
+        ];
+        puffs.forEach(([x, y, z, r]) => {
+            const m = sphere(r, 10, '#ffffff', 1.07);
+            m.position.set(x, y, z);
+            g.add(m);
+        });
+        // Little glowing golden star floating above the cloud island!
+        const st = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.65, 0),
+            T().toonMaterial('#facc15', { emissive: 0xfef08a, emissiveIntensity: 0.85 })
+        );
+        st.position.set(0, 3.6, 0);
+        T().addOutline(st, 1.12);
+        g.add(st);
+        return g;
+    }
+
     function createEiffelTower() {
         const g = new THREE.Group();
         const col = '#5c4b42';
@@ -1360,6 +1462,8 @@ const Models3D = (() => {
         createMountain,
         createVolcano,
         createVolcanoRock,
+        createRainbowArch,
+        createCloudIsland,
         createEiffelTower,
         createCaveArch,
         createStadiumStand

@@ -1,0 +1,31 @@
+{
+    "theme": {
+        "skyColor": "#1e1b4b",
+        "groundColor": "#312e81",
+        "surfaceColor": "#facc15",
+        "music": "Rainbow_Cloud_Rush.mp3",
+        "sun": {
+            "active": true,
+            "color": "#fef08a",
+            "size": 30,
+            "xOffset": 150,
+            "y": 35
+        },
+        "headlightOn": false
+    },
+    "physics": {
+        "gravity": 0.27,
+        "jumpStrength": -6.8,
+        "horizonY": 150,
+        "terrainType": "wavy",
+        "baseGroundY": 150,
+        "amplitude1": 26,
+        "frequency1": 0.0022,
+        "amplitude2": 12,
+        "frequency2": 0.0052,
+        "levelDistance": 7500
+    },
+    "objects": [
+        { "type": "rainbow_arch", "count": 6, "minWidth": 180, "maxWidth": 220, "minHeight": 120, "maxHeight": 160, "speedModifier": 0.3 }
+    ]
+}
