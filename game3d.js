@@ -20,6 +20,7 @@ const db = typeof firebase !== 'undefined' ? firebase.firestore() : null;
 const Game3D = (() => {
     // --- DOM ELEMENTS ---
     const viewport = document.getElementById('viewport-3d');
+    const matrixOverlay = document.getElementById('matrix-overlay');
     const uiLayer = document.getElementById('ui-layer');
     const hud = document.getElementById('hud');
     const hudScoreVal = document.getElementById('hud-score-val');
@@ -116,6 +117,16 @@ const Game3D = (() => {
     let camShake = 0;
     let camDistOffset = 0; // + = Bean pulls away on gas, - = Bean moves maximally close on brake!
 
+    // Matrix Bullet-Time Stunt Cam state
+    const bulletTime = {
+        active: false,
+        elapsed: 0,
+        duration: 1.15,
+        cooldown: 0,
+        scale: 1.0,
+        orbitDir: 1
+    };
+
     // Entities & Particles
     let playerRig = null;
     let entityGroup = null;
@@ -208,6 +219,10 @@ const Game3D = (() => {
         isCrashing = false;
         isLevelComplete = false;
         isGameOver = false;
+        bulletTime.active = false;
+        bulletTime.scale = 1.0;
+        bulletTime.cooldown = 0;
+        if (matrixOverlay) matrixOverlay.classList.add('hidden');
         if (crashBean) {
             Engine3D.getScene().remove(crashBean);
             crashBean = null;
@@ -318,6 +333,9 @@ const Game3D = (() => {
         isRunning = false;
         isPaused = false;
         isGameOver = false;
+        bulletTime.active = false;
+        bulletTime.scale = 1.0;
+        if (matrixOverlay) matrixOverlay.classList.add('hidden');
         hud.classList.add('hidden');
         if (rearWarningsBox) rearWarningsBox.classList.add('hidden');
         if (touchHint) touchHint.classList.add('hidden');
@@ -354,9 +372,9 @@ const Game3D = (() => {
 
     // ==================== ENTITY SPAWNING ====================
     const MAX_LEVEL = 10;
-    const VEHICLE_TYPES = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'taxi', 'uber', 'monster_truck', 'ufo'];
-    const ONCOMING_TYPES = ['cyclist', 'escooter', 'striker', 'goalkeeper'];
-    const CATCHABLE_TYPES = ['wasp', 'bird', 'pigeon', 'pelican', 'bat', 'monkey', 'soccer_ball', 'phoenix', 'shooting_star'];
+    const VEHICLE_TYPES = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'minecart', 'taxi', 'uber', 'monster_truck', 'ufo', 'beach_buggy', 'ice_cream_truck'];
+    const ONCOMING_TYPES = ['cyclist', 'escooter', 'striker', 'goalkeeper', 'crab'];
+    const CATCHABLE_TYPES = ['wasp', 'bird', 'pigeon', 'pelican', 'bat', 'monkey', 'soccer_ball', 'phoenix', 'shooting_star', 'beach_ball'];
     const FALLING_TYPES = ['meteorite', 'falling_rock', 'fireball'];
     const ROAD_OBS_TYPES = ['block', 'ice_block', 'round', 'ramp', 'crater', 'mud', 'chasm', 'water', 'liana_bridge'];
 
@@ -416,7 +434,7 @@ const Game3D = (() => {
                 kind: 'vehicle',
                 type,
                 mesh,
-                color: item.color || (type === 'taxi' ? '#f8fafc' : type === 'snowcat' ? '#ea580c' : type === 'jeep' ? '#4d7c0f' : type === 'uber' ? '#18181b' : '#ef4444'),
+                color: item.color || (type === 'taxi' ? '#f8fafc' : type === 'snowcat' ? '#ea580c' : type === 'jeep' ? '#4d7c0f' : type === 'uber' ? '#18181b' : type === 'beach_buggy' ? '#06b6d4' : type === 'ice_cream_truck' ? '#fbcfe8' : type === 'minecart' ? '#facc15' : '#ef4444'),
                 oncoming,
                 fromBehind: !oncoming,
                 laneIdx,
@@ -467,7 +485,7 @@ const Game3D = (() => {
                 baseX: laneX,
                 y: groundY,
                 z: spawnZ,
-                vz: type === 'goalkeeper' ? 0 : -(9.5 + (item.speed || 1.5) * 4.2),
+                vz: (type === 'goalkeeper' || type === 'crab') ? 0 : -(9.5 + (item.speed || 1.5) * 4.2),
                 swerveTimer: 0.7 + Math.random() * 1.1,
                 width: isVeh ? 1.2 : 1.1,
                 height: 1.7,
@@ -506,20 +524,25 @@ const Game3D = (() => {
             });
         } else if (CATCHABLE_TYPES.includes(type)) {
             const mesh = Models3D.createAnimalOrHazard(type);
-            const flyHeight = type === 'soccer_ball' ? 0.65 : (type === 'monkey' ? 1.8 : (1.7 + (item.spawnY || 40) * 0.025));
-            mesh.position.set(laneX, groundY + flyHeight, spawnZ);
+            const isMonkey = type === 'monkey';
+            const ropeLen = mesh.userData.ropeLen || 10.2;
+            const flyHeight = (type === 'soccer_ball' || type === 'beach_ball') ? 0.68 : (isMonkey ? (ropeLen + 1.55) : (1.7 + (item.spawnY || 40) * 0.025));
+            const startX = isMonkey ? 0 : laneX;
+            mesh.position.set(startX, groundY + flyHeight, spawnZ);
             entityGroup.add(mesh);
 
             activeEntities.push({
                 kind: 'catchable',
                 type,
                 mesh,
-                x: laneX,
-                baseX: laneX,
+                x: startX,
+                baseX: startX,
                 y: groundY + flyHeight,
                 flyHeight,
+                ropeLen,
                 z: spawnZ,
-                vz: type === 'soccer_ball' ? -(5 + (item.speed || 1) * 4) : -(3 + (item.speed || 1.2) * 2.5),
+                vz: isMonkey ? 0 : ((type === 'soccer_ball' || type === 'beach_ball') ? -(5 + (item.speed || 1) * 4) : -(3 + (item.speed || 1.2) * 2.5)),
+                swingSpeed: 2.1 + (item.speed || 1.4) * 0.55,
                 radius: mesh.userData.radius || 0.95,
                 phase: Math.random() * Math.PI * 2,
                 caught: false,
@@ -792,6 +815,9 @@ const Game3D = (() => {
     function triggerCrash(reason) {
         if (isCrashing || player.invulnTimer > 0 || isLevelComplete) return;
         isCrashing = true;
+        bulletTime.active = false;
+        bulletTime.scale = 1.0;
+        if (matrixOverlay) matrixOverlay.classList.add('hidden');
         crashTimer = 1.95;
         combo = 0;
         camShake = 0.7;
@@ -846,6 +872,38 @@ const Game3D = (() => {
                 osc.stop(now + offset + 0.09);
             });
         } catch (e) {}
+    }
+
+    function playMatrixWhoosh() {
+        if (typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state !== 'running') return;
+        try {
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(48, now + 0.45);
+            osc.frequency.exponentialRampToValueAtTime(160, now + 1.05);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 1.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 1.12);
+        } catch (e) {}
+    }
+
+    function triggerMatrixBulletTime(label = '🕶️ MATRIX STUNT!', force = false) {
+        if (isCrashing || isLevelComplete || isGameOver) return;
+        if (!force && (bulletTime.active || bulletTime.cooldown > 0)) return;
+        bulletTime.active = true;
+        bulletTime.elapsed = 0;
+        bulletTime.duration = 1.15;
+        bulletTime.cooldown = 4.2;
+        bulletTime.orbitDir = Math.random() > 0.5 ? 1 : -1;
+        if (matrixOverlay) matrixOverlay.classList.remove('hidden');
+        showComboToast(label, '#10b981');
+        playMatrixWhoosh();
     }
 
     function triggerJump(strengthMultiplier = 1.0) {
@@ -1102,10 +1160,14 @@ const Game3D = (() => {
         rover: 'Mond-Rover',
         jeep: 'Dschungel-Jeep',
         borer: 'Tunnelbohrer',
+        minecart: 'Gold-Lore',
         taxi: 'Pariser Taxi',
         uber: 'Uber',
         monster_truck: 'Monster-Truck',
         ufo: 'UFO',
+        beach_buggy: 'Strand-Buggy',
+        ice_cream_truck: 'Eiswagen',
+        crab: 'Riesen-Krabbe',
         cyclist: 'Radfahrer',
         escooter: 'E-Roller',
         striker: 'Stürmer',
@@ -1385,6 +1447,7 @@ const Game3D = (() => {
                             if (typeof playScore === 'function') playScore();
                             showComboToast('🚀 DACH-SUPERSPRUNG! +100', '#f59e0b');
                             spawnBurst(player.x, player.y, player.z, 0xfacc15, 16, 7);
+                            triggerMatrixBulletTime('🕶️ MATRIX DACH-SUPERSPRUNG! +100');
                         }
                     } else if (player.y + 1.2 > e.y) {
                         // Genuine front / rear / side body collision below roof level!
@@ -1403,6 +1466,10 @@ const Game3D = (() => {
                 if (e.type === 'goalkeeper') {
                     // Goalkeeper dives left & right across the road!
                     e.x = Math.sin(timeSec * 3.5 + e.phase) * 3.9;
+                } else if (e.type === 'crab') {
+                    // Giant red cartoon crab scuttles sideways back and forth across the sandy beach!
+                    e.x = Math.sin(timeSec * 2.4 + e.phase) * 4.2;
+                    e.mesh.rotation.z = Math.sin(timeSec * 14 + e.phase) * 0.14;
                 } else if (e.type === 'striker') {
                     e.x = e.baseX + Math.sin(timeSec * 2.8 + e.phase) * 1.6;
                 } else {
@@ -1446,6 +1513,9 @@ const Game3D = (() => {
                     ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6'].forEach((c) => {
                         spawnBurst(e.x, e.y + 2.5, e.z, c, 5, 9);
                     });
+                    if (!player.onGround) {
+                        triggerMatrixBulletTime('🕶️ MATRIX RING-STUNT! +150');
+                    }
                 }
             } else if (e.kind === 'goal') {
                 // Level 8 ride-through football goal!
@@ -1457,21 +1527,47 @@ const Game3D = (() => {
                         showComboToast('⚽ TOOOOR! +150', '#22c55e');
                         spawnBurst(player.x, player.y + 2.0, player.z, 0xffffff, 18, 9);
                         spawnBurst(player.x, player.y + 2.0, player.z, 0xfacc15, 12, 8);
+                        if (!player.onGround) {
+                            triggerMatrixBulletTime('🕶️ MATRIX FLUG-TOR!! +150');
+                        }
                     } else if (Math.abs(Math.abs(player.x) - 3.1) < 0.55) {
                         triggerCrash('Pfosten getroffen!');
                     }
                 }
             } else if (e.kind === 'catchable' && !e.caught) {
                 e.z += e.vz * dt;
-                e.x = e.baseX + Math.sin(timeSec * 2.6 + e.phase) * 1.3;
                 const gy = Levels3D.getTerrainHeight(e.z);
-                if (e.type === 'soccer_ball') {
-                    e.y = gy + 0.55 + Math.abs(Math.sin(timeSec * 6 + e.phase)) * 1.4;
-                    e.mesh.rotation.x -= dt * 8;
+
+                let catchX = e.x;
+                let catchY = e.y;
+
+                if (e.type === 'monkey') {
+                    // Tarzan Monkey swinging on a long leafy green liana right across the jungle road!
+                    const pivotY = gy + e.flyHeight;
+                    e.mesh.position.set(0, pivotY, e.z);
+                    const swingAngle = Math.sin(timeSec * (e.swingSpeed || 2.6) + e.phase) * 0.52;
+                    const sw = e.mesh.getObjectByName('monkeySwing');
+                    if (sw) sw.rotation.z = swingAngle;
+
+                    // Exact world position of the monkey at the bottom of the pendulum vine!
+                    const rl = e.ropeLen || 10.2;
+                    catchX = Math.sin(swingAngle) * rl;
+                    catchY = pivotY - Math.cos(swingAngle) * rl;
+                    e.x = catchX;
+                    e.y = catchY;
                 } else {
-                    e.y = gy + e.flyHeight + Math.sin(timeSec * 5 + e.phase) * 0.45;
+                    e.x = e.baseX + Math.sin(timeSec * 2.6 + e.phase) * 1.3;
+                    if (e.type === 'soccer_ball' || e.type === 'beach_ball') {
+                        e.y = gy + 0.65 + Math.abs(Math.sin(timeSec * 5.2 + e.phase)) * 1.65;
+                        e.mesh.rotation.x -= dt * 7;
+                        e.mesh.rotation.y += dt * 3;
+                    } else {
+                        e.y = gy + e.flyHeight + Math.sin(timeSec * 5 + e.phase) * 0.45;
+                    }
+                    e.mesh.position.set(e.x, e.y, e.z);
+                    catchX = e.x;
+                    catchY = e.y;
                 }
-                e.mesh.position.set(e.x, e.y, e.z);
 
                 // Wing flapping animation
                 const wL = e.mesh.getObjectByName('wingL');
@@ -1492,7 +1588,7 @@ const Game3D = (() => {
                 }
 
                 // Catch check (transforms animal into Soap Bubble!)
-                const dist = Math.hypot(player.x - e.x, (player.y + 1.1) - e.y, player.z - e.z);
+                const dist = Math.hypot(player.x - catchX, (player.y + 1.1) - catchY, player.z - e.z);
                 if (dist < e.radius + 1.15) {
                     e.caught = true;
                     entityGroup.remove(e.mesh);
@@ -1500,14 +1596,19 @@ const Game3D = (() => {
                     const pts = 50 + Math.min(combo - 1, 5) * 25;
                     score += pts;
                     if (typeof playScore === 'function') playScore();
-                    spawnBubbleParticle(e.x, e.y, e.z);
-                    spawnBurst(e.x, e.y, e.z, 0x7dd3fc, 10, 5);
+                    spawnBubbleParticle(catchX, catchY, e.z);
+                    spawnBurst(catchX, catchY, e.z, 0x7dd3fc, 10, 5);
                     showComboToast(
                         e.type === 'soccer_ball' ? `⚽ BALL GEKICKT! +${pts}` :
+                        (e.type === 'beach_ball' ? `🏖️ WASSERBALL! +${pts}` :
+                        (e.type === 'monkey' ? `🐒 LIANEN-AFFE x${combo}! +${pts}` :
                         (e.type === 'phoenix' ? `🔥 PHÖNIX-BLASE x${combo}! +${pts}` :
-                        (e.type === 'shooting_star' ? `⭐ STERNSCHNUPPE x${combo}! +${pts}` : `🫧 SEIFENBLASE x${combo}! +${pts}`)),
-                        e.type === 'phoenix' ? '#f97316' : (e.type === 'shooting_star' ? '#facc15' : '#f472b6')
+                        (e.type === 'shooting_star' ? `⭐ STERNSCHNUPPE x${combo}! +${pts}` : `🫧 SEIFENBLASE x${combo}! +${pts}`)))),
+                        e.type === 'beach_ball' ? '#06b6d4' : (e.type === 'monkey' ? '#22c55e' : (e.type === 'phoenix' ? '#f97316' : (e.type === 'shooting_star' ? '#facc15' : '#f472b6')))
                     );
+                    if (!player.onGround && combo >= 2) {
+                        triggerMatrixBulletTime(`🕶️ MATRIX LUFT-KOMBO x${combo}!`);
+                    }
                 }
             } else if (e.kind === 'falling') {
                 const isMet = e.type === 'meteorite' || e.type === 'fireball';
@@ -1650,9 +1751,14 @@ const Game3D = (() => {
                     if (e.type === 'ramp') {
                         if (!e.triggered && player.y < e.y + 1.5) {
                             e.triggered = true;
-                            triggerJump(1.48);
-                            score += 40;
-                            showComboToast('⚡ RAMPE! +40', '#facc15');
+                            const isEpicRamp = (player.wheelieTimer > 0.2 || player.speed > 24);
+                            triggerJump(isEpicRamp ? 1.58 : 1.48);
+                            score += isEpicRamp ? 75 : 40;
+                            if (isEpicRamp) {
+                                triggerMatrixBulletTime('🕶️ MATRIX MEGA-RAMPE! +75');
+                            } else {
+                                showComboToast('⚡ RAMPE! +40', '#facc15');
+                            }
                         }
                     } else if (e.type === 'mud') {
                         if (player.onGround) {
@@ -2026,6 +2132,28 @@ const Game3D = (() => {
             return;
         }
 
+        // ICONIC MATRIX BULLET-TIME ORBIT CAMERA SWEEP AROUND THE AIRBORNE BEAN!
+        if (bulletTime.active) {
+            const prog = Math.min(1, bulletTime.elapsed / bulletTime.duration);
+            // Smooth bell curve: sweeps gracefully out to ~68° side-orbit at midpoint, returns cleanly behind bike!
+            const sweep = Math.sin(prog * Math.PI);
+            const orbitAngle = bulletTime.orbitDir * sweep * 1.18;
+            const orbitRadius = 7.4 - sweep * 1.1;
+
+            const bx = player.x + Math.sin(orbitAngle) * orbitRadius;
+            const bz = player.z - Math.cos(orbitAngle) * orbitRadius;
+            const by = player.y + 2.45 + sweep * 0.7;
+
+            cam.fov += (56 - cam.fov) * Math.min(1, dt * 8);
+            cam.updateProjectionMatrix();
+
+            cam.position.x += (bx - cam.position.x) * Math.min(1, dt * 11);
+            cam.position.y += (by - cam.position.y) * Math.min(1, dt * 11);
+            cam.position.z += (bz - cam.position.z) * Math.min(1, dt * 11);
+            cam.lookAt(player.x, player.y + 1.15, player.z + 0.4);
+            return;
+        }
+
         // Dynamic Speed-Distance Rubber-Band Camera:
         // Accelerating -> Bean pulls FAR AWAY from camera!
         // Braking -> Bean pulls MAXIMALLY CLOSE right up to the camera!
@@ -2071,18 +2199,42 @@ const Game3D = (() => {
 
     // ==================== MAIN LOOP ====================
     function loop(now) {
-        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        const rawDt = Math.min(0.05, (now - lastFrameTime) / 1000);
         lastFrameTime = now;
         const timeSec = now * 0.001;
 
+        // Update Matrix Bullet-Time time dilation (smooth slow-mo ramp in & ramp out!)
         if (isRunning && !isPaused) {
-            updateGameplay(dt, timeSec);
+            if (bulletTime.cooldown > 0) {
+                bulletTime.cooldown = Math.max(0, bulletTime.cooldown - rawDt);
+            }
+            if (bulletTime.active) {
+                bulletTime.elapsed += rawDt;
+                const prog = bulletTime.elapsed / bulletTime.duration;
+                if (prog >= 1.0) {
+                    bulletTime.active = false;
+                    bulletTime.scale = 1.0;
+                    if (matrixOverlay) matrixOverlay.classList.add('hidden');
+                } else {
+                    // Deep silky 0.24x slow-mo through the middle, smoothly easing back to 1.0x at edges!
+                    const slowFactor = Math.sin(prog * Math.PI);
+                    bulletTime.scale = 1.0 - slowFactor * 0.76;
+                }
+            } else {
+                bulletTime.scale = 1.0;
+            }
+        }
+
+        const simDt = rawDt * (isRunning && !isPaused ? bulletTime.scale : 1.0);
+
+        if (isRunning && !isPaused) {
+            updateGameplay(simDt, timeSec);
         }
 
         Levels3D.updateWorldFollow(player.z, timeSec);
-        Engine3D.updateSkyFollow(player.z, dt);
-        Engine3D.updateWeather(player.z, dt, timeSec);
-        updateCamera(dt, timeSec);
+        Engine3D.updateSkyFollow(player.z, simDt);
+        Engine3D.updateWeather(player.z, simDt, timeSec);
+        updateCamera(rawDt, timeSec);
         Engine3D.render();
 
         requestAnimationFrame(loop);

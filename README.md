@@ -17,7 +17,7 @@ Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo u
 4. **Dschungel** — Tropischer Regen, Lianenbrücken, Affen & Safari-Jeeps
 5. **Höhle** — Dunkler Felstunnel mit Scheinwerfer-Kegel, Schlamm, Fledermäusen, Tunnelbohrern & Lava-Abgründen
 6. **Paris** — Sonnenuntergang mit Eiffelturm, Kopfsteinpflaster, Pariser Taxis, Ubers, Radlern, E-Rollern & rutschigem Taubendreck
-7. **Strand** — Wellige Dünen, Palmen, Pelikane & Lagunen mit springenden Haien
+7. **Strand** — Wellige Dünen, Palmen, bunte Sonnenschirme, Sandburgen, Rettungstürme, Leuchtturm & Segelboote, Strand-Buggys, Eiswagen, Riesen-Krabben, Wasserbälle, Pelikane & Hai-Lagunen mit Holz-Rampen
 8. **Stadion** — Flutlicht-Fußballstadion mit jubelnden Tribünen-Fans, Fußbällen, Stürmern, Torwarten & befahrbaren Toren
 9. **Vulkan-Insel** — Ausbrechende Vulkane, glühende Lava-Gräben, Monster-Trucks, Feuerbälle, Stunt-Rampen & Vulkan-Phönixe (*Soundtrack: Overtime Rush*)
 10. **Regenbogen-Wolkenstraße (Finale)** — Schwebende 6-Farben-Regenbogen-Piste hoch über Wolkeninseln, riesige 3D-Regenbogenbögen, UFOs, goldene Bonus-Ringe & Sternschnuppen!
@@ -27,7 +27,7 @@ Steuere die kleine weiße **Bohne** mit buntem Schulranzen, rundem Wackel-Popo u
 ## 🔥 Kernmechaniken (3D Cartoon Edition)
 * **Cartoon-/Toon-Shading mit Comic-Konturen:** Abgestufte Cel-Shading-Materialien, schwarze Outlines, dynamisches Licht & echter 3D-Fahrradscheinwerfer für Mond und Höhle.
 * **Kult-Fahrrad & Schlapper-Arme:** Überlanges Fahrrad mit gelben Pedalen direkt unter dem Sattel, buntem breitem Schulranzen, rhythmischem Popo-Wackeln und 10-Segment-Gummi-Armen, die beim Lenken, Springen, Jubeln und beim Sturz wild durch die Luft fliegen.
-* **Dynamische Kamera (4 Perspektiven):** Beim Beschleunigen zieht die Bohne von der Kamera weg, beim Bremsen rückt sie maximal nah heran. Per `C` umschaltbar zwischen **Verfolger**, **Schräg-Seite (3/4-Ansicht)**, **Übersicht** und **Action**.
+* **Dynamische Kamera (4 Perspektiven) & Matrix Bullet-Time:** Beim Beschleunigen zieht die Bohne von der Kamera weg, beim Bremsen rückt sie maximal nah heran. Per `C` umschaltbar zwischen **Verfolger**, **Schräg-Seite (3/4-Ansicht)**, **Übersicht** und **Action**. Bei besonders spektakulären Stunts (Dach-Supersprung, Mega-Rampe, Flug-Tor/Ring-Stunt oder Luft-Kombo) schwenkt die Kamera in geschmeidiger **Matrix-Zeitlupe** samt Kino-Balken und Bass-Whoosh im Bogen um die schwebende Bohne!
 * **Lebendiger Einbahnstraßen-Verkehr & gleiche Physikgesetze für alle:**
   * Fahrzeuge rasen überwiegend **von hinten** heran (mit blinkender Rückspiegel-Spurwarnung am unteren Rand & Hupe), geben plötzlich Gas oder bremsen mit aufleuchtenden Bremslichtern und wechseln mit Blinker abrupt die Spur.
   * Vereinzelte **Geisterfahrer** brettern in die falsche Richtung!

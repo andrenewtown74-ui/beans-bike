@@ -573,6 +573,47 @@ const Models3D = (() => {
             spare.rotation.x = Math.PI / 2;
             spare.position.set(0, 0.95, -2.0);
             g.add(body, hood, roof, spare);
+        } else if (type === 'beach_buggy') {
+            width = 2.35; height = 1.78; length = 3.9; roofY = 1.82;
+            addWheels([-1.2, 1.2], 1.12, 0.48);
+            const buggyCol = color || '#06b6d4';
+            const tub = box(2.05, 0.65, 3.6, buggyCol, 1.07);
+            tub.position.set(0, 0.80, 0);
+            const hood = box(1.85, 0.35, 1.3, '#facc15', 1.07);
+            hood.position.set(0, 1.15, 1.05);
+            // Rollcage bars
+            [[-0.88, -1.2], [0.88, -1.2], [-0.88, 0.35], [0.88, 0.35]].forEach(([px, pz]) => {
+                const post = cyl(0.055, 0.055, 0.72, 6, '#ffffff', 1.12);
+                post.position.set(px, 1.42, pz);
+                g.add(post);
+            });
+            // Striped Surfboard strapped across the rollbar roof!
+            const board = sphere(0.55, 10, '#f472b6', 1.08);
+            board.scale.set(1.2, 0.22, 3.4);
+            board.position.set(0, 1.80, -0.2);
+            const stripe = box(0.28, 0.22, 3.1, '#fef08a', 0);
+            stripe.position.set(0, 1.82, -0.2);
+            g.add(tub, hood, board, stripe);
+        } else if (type === 'ice_cream_truck') {
+            width = 2.55; height = 2.25; length = 4.5; roofY = 2.28;
+            addWheels([-1.35, 1.35], 1.18, 0.45);
+            const vanLower = box(2.4, 0.95, 4.3, '#fbcfe8', 1.06);
+            vanLower.position.set(0, 0.92, 0);
+            const vanUpper = box(2.38, 0.92, 4.1, '#ffffff', 1.06);
+            vanUpper.position.set(0, 1.80, -0.05);
+            const awning = box(2.55, 0.16, 2.2, '#38bdf8', 1.08);
+            awning.position.set(0, 1.85, -0.35);
+            const windshield = box(2.1, 0.56, 0.12, '#7dd3fc', 0);
+            windshield.position.set(0, 1.82, 2.02);
+            // Giant Cartoon Ice Cream Cone on the roof!
+            const coneBase = cone(0.36, 0.85, 8, '#d97706', 1.08);
+            coneBase.rotation.x = Math.PI;
+            coneBase.position.set(0, 2.62, 0.65);
+            const scoop1 = sphere(0.42, 10, '#f472b6', 1.08);
+            scoop1.position.set(0, 3.12, 0.65);
+            const scoop2 = sphere(0.32, 10, '#6ee7b7', 1.08);
+            scoop2.position.set(0.14, 3.42, 0.65);
+            g.add(vanLower, vanUpper, awning, windshield, coneBase, scoop1, scoop2);
         } else if (type === 'ufo') {
             width = 3.0; height = 1.75; length = 3.2; roofY = 1.8;
             const saucerCol = color || '#38bdf8';
@@ -619,6 +660,26 @@ const Models3D = (() => {
             hlL.position.set(-0.82, 1.54, 2.22);
             const hlR = hlL.clone(); hlR.position.x = 0.82;
             g.add(chassis, body, cab, glass, stripe, stackL, stackR, hlL, hlR);
+        } else if (type === 'minecart') {
+            // Gold-filled Cartoon Minecart with glowing lantern & steel wheels!
+            width = 2.3; height = 1.62; length = 3.4; roofY = 1.65;
+            addWheels([-1.05, 1.05], 1.05, 0.36);
+            const tub = box(2.1, 0.92, 3.1, '#78350f', 1.07);
+            tub.position.set(0, 0.88, 0);
+            const rim = box(2.24, 0.16, 3.24, '#475569', 1.06);
+            rim.position.set(0, 1.34, 0);
+            // Heaped shiny gold nuggets & glowing crystal clearly towering above the minecart rim!
+            const gold1 = sphere(0.64, 10, '#facc15', 1.09, { emissive: 0xfacc15, emissiveIntensity: 0.75 });
+            gold1.scale.set(1.35, 0.85, 1.45);
+            gold1.position.set(0, 1.56, -0.15);
+            const gold2 = cone(0.48, 1.05, 6, '#38bdf8', 1.1, { emissive: 0x06b6d4, emissiveIntensity: 0.9 });
+            gold2.position.set(0.45, 1.72, 0.45);
+            gold2.rotation.z = -0.35;
+            const lamp = sphere(0.28, 8, '#fef08a', 0, { emissive: 0xfef08a, emissiveIntensity: 1.0 });
+            lamp.position.set(0, 1.08, 1.62);
+            const rearLamp = sphere(0.24, 8, '#facc15', 0, { emissive: 0xf59e0b, emissiveIntensity: 1.0 });
+            rearLamp.position.set(0, 1.12, -1.60);
+            g.add(tub, rim, gold1, gold2, lamp, rearLamp);
         } else if (type === 'borer') {
             width = 2.9; height = 2.2; length = 5.0; roofY = 2.25;
             const hull = cyl(1.15, 1.15, 3.4, 14, '#52525b', 1.06);
@@ -783,19 +844,54 @@ const Models3D = (() => {
             g.add(body, earL, earR, wingL, wingR, eyeL, eyeR);
             radius = 0.95;
         } else if (type === 'monkey') {
-            const body = sphere(0.45, 10, '#92400e', 1.1);
-            const head = sphere(0.36, 10, '#92400e', 1.1);
-            head.position.set(0, 0.56, 0.08);
-            const face = sphere(0.26, 8, '#fde68a', 0);
-            face.position.set(0, 0.54, 0.24);
+            // Pivot is high up in the jungle canopy (y=0); monkey hangs at bottom of long leafy green Liana!
+            const ropeLen = 10.2;
+            const swingGroup = new THREE.Group();
+            swingGroup.name = 'monkeySwing';
+
+            const vine = cyl(0.08, 0.09, ropeLen, 8, '#16a34a', 1.12);
+            vine.position.y = -ropeLen * 0.5;
+            swingGroup.add(vine);
+
+            // Cute jungle leaves sprouting along the hanging liana!
+            for (let li = 1; li <= 5; li++) {
+                const leaf = box(0.45, 0.08, 0.24, '#22c55e', 1.1);
+                const side = li % 2 === 0 ? 1 : -1;
+                leaf.position.set(side * 0.24, -li * 1.65, 0);
+                leaf.rotation.z = side * 0.45;
+                swingGroup.add(leaf);
+            }
+
+            // Monkey hanging happily at the bottom of the vine with both arms gripping it!
+            const mGroup = new THREE.Group();
+            mGroup.position.y = -ropeLen;
+
+            const body = sphere(0.44, 10, '#92400e', 1.1);
+            const head = sphere(0.35, 10, '#92400e', 1.1);
+            head.position.set(0, 0.54, 0.08);
+            const face = sphere(0.25, 8, '#fde68a', 0);
+            face.position.set(0, 0.52, 0.23);
             const earL = sphere(0.14, 8, '#92400e', 1.12);
-            earL.position.set(-0.36, 0.60, 0.06);
-            const earR = earL.clone(); earR.position.x = 0.36;
-            const tail = cyl(0.06, 0.06, 0.9, 6, '#78350f', 1.1);
-            tail.position.set(0, 0.1, -0.5);
-            tail.rotation.x = -0.8;
-            g.add(body, head, face, earL, earR, tail);
-            radius = 0.95;
+            earL.position.set(-0.35, 0.58, 0.06);
+            const earR = earL.clone(); earR.position.x = 0.35;
+
+            // Both monkey arms raised UP grabbing the green liana!
+            const armL = cyl(0.065, 0.055, 0.72, 6, '#78350f', 1.1);
+            armL.position.set(-0.22, 0.78, 0);
+            armL.rotation.z = -0.35;
+            const armR = cyl(0.065, 0.055, 0.72, 6, '#78350f', 1.1);
+            armR.position.set(0.22, 0.78, 0);
+            armR.rotation.z = 0.35;
+
+            const tail = cyl(0.06, 0.06, 0.95, 6, '#78350f', 1.1);
+            tail.position.set(0, -0.05, -0.52);
+            tail.rotation.x = -0.85;
+            mGroup.add(body, head, face, earL, earR, armL, armR, tail);
+            swingGroup.add(mGroup);
+
+            g.add(swingGroup);
+            g.userData.ropeLen = ropeLen;
+            radius = 1.05;
         } else if (type === 'shark') {
             const body = cone(0.55, 2.2, 10, '#64748b', 1.08);
             body.rotation.x = Math.PI / 2;
@@ -904,6 +1000,52 @@ const Models3D = (() => {
                 g.add(gloveL, gloveR);
             }
             radius = 0.95;
+        } else if (type === 'crab') {
+            // Sideways-scuttling bright red Cartoon Giant Crab with snapping claws & eye stalks!
+            const shell = sphere(0.68, 12, '#ef4444', 1.09);
+            shell.scale.set(1.35, 0.62, 0.95);
+            shell.position.y = 0.58;
+            // Googly eye stalks
+            [-0.28, 0.28].forEach((ex) => {
+                const stalk = cyl(0.05, 0.05, 0.38, 6, '#ef4444', 0);
+                stalk.position.set(ex, 1.02, 0.25);
+                const eyeWhite = sphere(0.14, 8, '#ffffff', 1.15);
+                eyeWhite.position.set(ex, 1.24, 0.26);
+                const pupil = sphere(0.065, 6, '#111111', 0);
+                pupil.position.set(ex, 1.24, 0.38);
+                g.add(stalk, eyeWhite, pupil);
+            });
+            // Big snapping cartoon claws!
+            [-1.08, 1.08].forEach((cx) => {
+                const claw = sphere(0.32, 10, '#dc2626', 1.12);
+                claw.scale.set(1.15, 0.75, 1.25);
+                claw.position.set(cx, 0.85, 0.42);
+                g.add(claw);
+            });
+            // Little legs
+            [-0.75, -0.45, 0.45, 0.75].forEach((lx) => {
+                const leg = cyl(0.055, 0.045, 0.55, 6, '#b91c1c', 1.1);
+                leg.position.set(lx, 0.28, 0);
+                leg.rotation.z = lx > 0 ? -0.45 : 0.45;
+                g.add(leg);
+            });
+            g.add(shell);
+            radius = 1.05;
+        } else if (type === 'beach_ball') {
+            // Vibrant 6-panel striped cartoon Beach Ball!
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 128;
+            const ctx = c.getContext('2d');
+            const stripes = ['#ef4444', '#ffffff', '#38bdf8', '#ffffff', '#facc15', '#ffffff'];
+            const sw = 256 / stripes.length;
+            stripes.forEach((col, idx) => {
+                ctx.fillStyle = col;
+                ctx.fillRect(idx * sw, 0, Math.ceil(sw) + 1, 128);
+            });
+            const bTex = new THREE.CanvasTexture(c);
+            const ball = sphere(0.68, 16, '#ffffff', 1.09, { map: bTex });
+            g.add(ball);
+            radius = 0.85;
         } else if (type === 'shooting_star') {
             // Bright cartoon 3D golden star with glowing sparkle tail!
             const starCore = new THREE.Mesh(
@@ -1164,14 +1306,42 @@ const Models3D = (() => {
             g.add(trunk, c1, c2);
         } else {
             const isJungle = style === 'jungle';
-            const trunk = cyl(0.35, 0.5, isJungle ? 5.2 : 3.0, 8, '#78350f', 1.08);
-            trunk.position.y = isJungle ? 2.6 : 1.5;
+            const trunk = cyl(0.35, 0.52, isJungle ? 6.2 : 3.0, 8, '#78350f', 1.08);
+            trunk.position.y = isJungle ? 3.1 : 1.5;
             const crownCol = isJungle ? '#15803d' : '#22c55e';
-            const crown = sphere(isJungle ? 2.6 : 1.9, 10, crownCol, 1.07);
-            crown.position.y = isJungle ? 5.8 : 3.9;
-            const crown2 = sphere(isJungle ? 1.8 : 1.3, 8, '#4ade80', 1.07);
-            crown2.position.set(0.9, isJungle ? 4.8 : 3.2, 0.6);
+            const crown = sphere(isJungle ? 2.8 : 1.9, 10, crownCol, 1.07);
+            crown.position.y = isJungle ? 6.8 : 3.9;
+            const crown2 = sphere(isJungle ? 2.1 : 1.3, 8, '#22c55e', 1.07);
+            crown2.position.set(1.1, isJungle ? 5.9 : 3.2, 0.6);
             g.add(trunk, crown, crown2);
+
+            if (isJungle) {
+                // Extra lush upper canopy tuft
+                const crown3 = sphere(1.9, 8, '#16a34a', 1.07);
+                crown3.position.set(-1.3, 6.1, -0.5);
+                g.add(crown3);
+
+                // 3 hanging leafy green Lianen dangling down from the jungle branches!
+                [[-1.6, 0.4, 3.8], [1.4, -0.5, 4.4], [0.2, 1.4, 3.2]].forEach(([vx, vz, vlen]) => {
+                    const vine = cyl(0.055, 0.06, vlen, 6, '#16a34a', 1.12);
+                    vine.position.set(vx, 6.0 - vlen * 0.5, vz);
+                    g.add(vine);
+                    const vLeaf = box(0.36, 0.07, 0.20, '#4ade80', 1.1);
+                    vLeaf.position.set(vx + 0.18, 6.0 - vlen * 0.65, vz);
+                    vLeaf.rotation.z = 0.4;
+                    g.add(vLeaf);
+                });
+
+                // Tropical jungle ferns & bright exotic blossom at trunk base
+                for (let f = 0; f < 4; f++) {
+                    const fa = (f / 4) * Math.PI * 2;
+                    const fern = box(0.55, 0.1, 1.6, '#22c55e', 1.08);
+                    fern.position.set(Math.sin(fa) * 0.9, 0.45, Math.cos(fa) * 0.9);
+                    fern.rotation.y = fa;
+                    fern.rotation.x = 0.35;
+                    g.add(fern);
+                }
+            }
         }
         return g;
     }
@@ -1286,6 +1456,144 @@ const Models3D = (() => {
         return g;
     }
 
+    function createBeachUmbrella() {
+        const g = new THREE.Group();
+        const colors = ['#ef4444', '#38bdf8', '#facc15', '#f472b6', '#22c55e'];
+        const col1 = colors[Math.floor(Math.random() * colors.length)];
+        // Beach towel on sand
+        const towel = box(2.4, 0.08, 3.6, col1, 1.05);
+        towel.position.set(0.8, 0.06, 0);
+        // Tilted umbrella pole + bright striped canopy
+        const pole = cyl(0.08, 0.08, 3.5, 8, '#f8fafc', 1.12);
+        pole.position.set(0, 1.75, 0);
+        pole.rotation.z = 0.14;
+        const canopy = cone(2.3, 1.15, 8, col1, 1.06);
+        canopy.position.set(-0.22, 3.45, 0);
+        canopy.rotation.z = 0.14;
+        const cap = sphere(0.22, 8, '#ffffff', 1.12);
+        cap.position.set(-0.28, 4.02, 0);
+        g.add(towel, pole, canopy, cap);
+        return g;
+    }
+
+    function createSandcastle() {
+        const g = new THREE.Group();
+        const sandCol = '#f59e0b';
+        const sandLight = '#fcd34d';
+        const keep = box(3.0, 2.0, 3.0, sandLight, 1.05);
+        keep.position.y = 1.0;
+        g.add(keep);
+        [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]].forEach(([tx, tz]) => {
+            const tower = cyl(0.55, 0.65, 2.8, 8, sandCol, 1.07);
+            tower.position.set(tx, 1.4, tz);
+            const roof = cone(0.68, 0.9, 8, '#ef4444', 1.08);
+            roof.position.set(tx, 3.2, tz);
+            g.add(tower, roof);
+        });
+        // Little fluttering red flag on center keep
+        const flagPole = cyl(0.05, 0.05, 1.8, 6, '#78350f', 0);
+        flagPole.position.set(0, 2.8, 0);
+        const flag = box(0.9, 0.45, 0.08, '#ef4444', 1.1);
+        flag.position.set(0.45, 3.45, 0);
+        g.add(flagPole, flag);
+        return g;
+    }
+
+    function createLifeguardTower() {
+        const g = new THREE.Group();
+        // 4 tall wooden stilts
+        [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]].forEach(([sx, sz]) => {
+            const stilt = cyl(0.14, 0.16, 4.2, 6, '#92400e', 1.1);
+            stilt.position.set(sx, 2.1, sz);
+            g.add(stilt);
+        });
+        const deck = box(3.6, 0.28, 3.6, '#b45309', 1.05);
+        deck.position.y = 4.2;
+        const shack = box(2.8, 2.4, 2.8, '#ffffff', 1.05);
+        shack.position.y = 5.5;
+        const roof = cone(2.5, 1.4, 4, '#ef4444', 1.05);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 7.4;
+        // Iconic red/white lifesaver ring hanging on front!
+        const buoy = new THREE.Mesh(
+            new THREE.TorusGeometry(0.48, 0.14, 8, 14),
+            T().toonMaterial('#ef4444')
+        );
+        buoy.position.set(0, 5.2, -1.52);
+        T().addOutline(buoy, 1.1);
+        g.add(deck, shack, roof, buoy);
+        return g;
+    }
+
+    function createSailboat() {
+        const g = new THREE.Group();
+        const hull = box(2.2, 1.0, 5.2, '#ffffff', 1.06);
+        hull.position.y = 0.5;
+        const stripe = box(2.26, 0.28, 5.1, '#ef4444', 0);
+        stripe.position.y = 0.85;
+        const mast = cyl(0.09, 0.11, 6.2, 8, '#78350f', 1.1);
+        mast.position.set(0, 3.8, 0.2);
+        const sail = box(0.14, 4.8, 3.2, '#fef08a', 1.06);
+        sail.position.set(0, 4.2, -0.7);
+        sail.rotation.y = 0.25;
+        g.add(hull, stripe, mast, sail);
+        return g;
+    }
+
+    function createLighthouse() {
+        const g = new THREE.Group();
+        // Alternating red & white striped lighthouse tower!
+        const rings = [
+            { y: 4, rt: 4.0, rb: 4.8, col: '#ffffff' },
+            { y: 12, rt: 3.3, rb: 4.0, col: '#ef4444' },
+            { y: 20, rt: 2.7, rb: 3.3, col: '#ffffff' },
+            { y: 28, rt: 2.2, rb: 2.7, col: '#ef4444' }
+        ];
+        rings.forEach((r) => {
+            const seg = cyl(r.rt, r.rb, 8.1, 12, r.col, 1.04);
+            seg.position.y = r.y;
+            g.add(seg);
+        });
+        const gallery = cyl(3.1, 2.8, 1.1, 12, '#1e293b', 1.05);
+        gallery.position.y = 32.5;
+        const lantern = cyl(2.0, 2.0, 3.2, 12, '#fef08a', 0, { emissive: 0xfef08a, emissiveIntensity: 1.0 });
+        lantern.position.y = 34.6;
+        const cap = cone(2.5, 3.0, 12, '#dc2626', 1.06);
+        cap.position.y = 37.6;
+        g.add(gallery, lantern, cap);
+        return g;
+    }
+
+    function createJungleArch() {
+        const g = new THREE.Group();
+        // High mossy jungle tree-branch canopy arch spanning wide over the road!
+        const branch = new THREE.Mesh(
+            new THREE.TorusGeometry(15.5, 0.65, 8, 22, Math.PI),
+            T().toonMaterial('#5c4033')
+        );
+        branch.position.y = 0.5;
+        T().addOutline(branch, 1.05);
+        g.add(branch);
+
+        // Leafy emerald canopy clusters along the overhead arch
+        for (let i = 1; i <= 7; i++) {
+            const ang = (i / 8) * Math.PI;
+            const lx = Math.cos(ang) * 15.5;
+            const ly = Math.sin(ang) * 15.5 + 0.5;
+            const tuft = sphere(1.8 + (i % 2) * 0.5, 8, i % 2 === 0 ? '#15803d' : '#22c55e', 1.06);
+            tuft.position.set(lx, ly, 0);
+            g.add(tuft);
+            // Hanging decorative jungle lianas along the edges (high center clearance for jumps!)
+            if (i <= 2 || i >= 6) {
+                const vLen = 3.8 + (i % 2) * 1.4;
+                const vine = cyl(0.06, 0.06, vLen, 6, '#16a34a', 1.1);
+                vine.position.set(lx, ly - vLen * 0.5, 0.4);
+                g.add(vine);
+            }
+        }
+        return g;
+    }
+
     function createRainbowArch() {
         const g = new THREE.Group();
         const cols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'];
@@ -1369,16 +1677,68 @@ const Models3D = (() => {
         T().addOutline(arch, 1.04);
         g.add(arch);
 
-        // Hanging stalactites + glowing obsidian crystal
+        // Sturdy Wooden Mine-Tunnel Support Frame + Warm Glowing Miner Lanterns!
+        const beamL = box(0.65, 8.8, 0.65, '#78350f', 1.06);
+        beamL.position.set(-7.6, 4.2, 0);
+        const beamR = beamL.clone();
+        beamR.position.x = 7.6;
+        const crossBeam = box(16.0, 0.7, 0.7, '#78350f', 1.04);
+        crossBeam.position.set(0, 8.5, 0);
+        g.add(beamL, beamR, crossBeam);
+
+        // Bright warm glowing miner lanterns hanging prominently inside the wooden tunnel beams!
+        [-6.9, 6.9].forEach((lx) => {
+            const chain = cyl(0.05, 0.05, 1.2, 6, '#334155', 0);
+            chain.position.set(lx, 7.6, 0.45);
+            const lantern = new THREE.Mesh(
+                new THREE.BoxGeometry(0.52, 0.68, 0.52),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a })
+            );
+            lantern.position.set(lx, 6.75, 0.45);
+            T().addOutline(lantern, 1.12);
+            const halo = new THREE.Mesh(
+                new THREE.SphereGeometry(0.95, 10, 10),
+                new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.28, depthWrite: false })
+            );
+            halo.position.set(lx, 6.75, 0.45);
+            g.add(chain, lantern, halo);
+        });
+
+        // Hanging stalactites from ceiling + stalagmites on floor edges
         [-5, 0, 5].forEach((sx) => {
-            const st = cone(0.65, 2.5 + Math.random() * 1.5, 6, '#3f3f46', 1.08);
+            const st = cone(0.65, 2.3 + Math.random() * 1.4, 6, '#3f3f46', 1.08);
             st.rotation.x = Math.PI;
-            st.position.set(sx, 9.8 - Math.abs(sx) * 0.35, 0);
+            st.position.set(sx, 9.7 - Math.abs(sx) * 0.32, 0);
             g.add(st);
         });
-        const crystal = cone(0.55, 2.0, 5, '#a855f7', 1.08, { emissive: 0x9333ea, emissiveIntensity: 0.7 });
-        crystal.position.set((Math.random() > 0.5 ? 1 : -1) * 8.2, 1.2, 0);
-        g.add(crystal);
+
+        // Colorful Glowing Crystal Clusters (Cyan, Violet & Emerald) on both walls!
+        const crystalPalette = [
+            { col: '#38bdf8', em: 0x06b6d4 },
+            { col: '#c084fc', em: 0x9333ea },
+            { col: '#34d399', em: 0x10b981 }
+        ];
+        [-1, 1].forEach((side) => {
+            const pal = crystalPalette[Math.floor(Math.random() * crystalPalette.length)];
+            const mainC = cone(0.62, 2.6, 5, pal.col, 1.08, { emissive: pal.em, emissiveIntensity: 0.85 });
+            mainC.position.set(side * 8.1, 1.4, 1.2);
+            mainC.rotation.z = side * 0.28;
+            const subC = cone(0.42, 1.7, 5, pal.col, 1.08, { emissive: pal.em, emissiveIntensity: 0.85 });
+            subC.position.set(side * 7.4, 0.9, 1.9);
+            subC.rotation.z = side * 0.55;
+            g.add(mainC, subC);
+
+            // Cute bioluminescent glowing cave mushroom sprouting beside the rails!
+            const stem = cyl(0.14, 0.18, 0.7, 6, '#e2e8f0', 1.1);
+            stem.position.set(side * 6.8, 0.35, -2.2);
+            const cap = sphere(0.48, 8, side > 0 ? '#f472b6' : '#38bdf8', 1.1, {
+                emissive: side > 0 ? 0xec4899 : 0x06b6d4,
+                emissiveIntensity: 0.75
+            });
+            cap.scale.set(1.2, 0.6, 1.2);
+            cap.position.set(side * 6.8, 0.75, -2.2);
+            g.add(stem, cap);
+        });
         return g;
     }
 
@@ -1462,6 +1822,12 @@ const Models3D = (() => {
         createMountain,
         createVolcano,
         createVolcanoRock,
+        createBeachUmbrella,
+        createSandcastle,
+        createLifeguardTower,
+        createSailboat,
+        createLighthouse,
+        createJungleArch,
         createRainbowArch,
         createCloudIsland,
         createEiffelTower,

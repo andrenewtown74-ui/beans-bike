@@ -275,6 +275,31 @@ const Engine3D = (() => {
         } else if (themeKey === 'stadium') {
             roadFill = '#22c55e';
             stripeColor = '#ffffff';
+        } else if (themeKey === 'cave') {
+            // Dark obsidian mine tunnel with subtle rail tracks & faint glowing crystal veins!
+            ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 8; i++) {
+                const sx = 30 + (i * 63) % 440;
+                const sy = (i * 87) % 460;
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(sx + 22, sy + 28);
+                ctx.stroke();
+            }
+            // Wooden sleepers & faint iron mine rails down center lane
+            ctx.fillStyle = 'rgba(120, 53, 15, 0.55)';
+            for (let y = 12; y < 512; y += 44) {
+                ctx.fillRect(195, y, 122, 10);
+            }
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(212, 0, 7, 512);
+            ctx.fillRect(293, 0, 7, 512);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+            for (let y = 18; y < 512; y += 110) {
+                ctx.fillRect(160, y, 6, 46);
+                ctx.fillRect(346, y, 6, 46);
+            }
         } else if (themeKey === 'volcano') {
             roadFill = '#292524';
             stripeColor = '#f97316';
@@ -316,6 +341,31 @@ const Engine3D = (() => {
             for (let y = 20; y < 512; y += 96) {
                 ctx.fillRect(168, y, 10, 52);
                 ctx.fillRect(334, y, 10, 52);
+            }
+        } else if (themeKey === 'cave') {
+            // Dark obsidian mine tunnel with subtle rail tracks & faint glowing crystal veins!
+            ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 8; i++) {
+                const sx = 30 + (i * 63) % 440;
+                const sy = (i * 87) % 460;
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(sx + 22, sy + 28);
+                ctx.stroke();
+            }
+            // Wooden sleepers & faint iron mine rails down center lane
+            ctx.fillStyle = 'rgba(120, 53, 15, 0.55)';
+            for (let y = 12; y < 512; y += 44) {
+                ctx.fillRect(195, y, 122, 10);
+            }
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(212, 0, 7, 512);
+            ctx.fillRect(293, 0, 7, 512);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+            for (let y = 18; y < 512; y += 110) {
+                ctx.fillRect(160, y, 6, 46);
+                ctx.fillRect(346, y, 6, 46);
             }
         } else if (themeKey === 'volcano') {
             // Cracked dark basalt highway with glowing magma fissures!
@@ -475,23 +525,23 @@ const Engine3D = (() => {
             scene.remove(weatherGroup);
             weatherGroup = null;
         }
-        if (themeKey !== 'snow' && themeKey !== 'jungle' && themeKey !== 'volcano' && themeKey !== 'rainbow') return;
+        if (themeKey !== 'snow' && themeKey !== 'jungle' && themeKey !== 'volcano' && themeKey !== 'rainbow' && themeKey !== 'cave') return;
 
-        const count = themeKey === 'snow' ? 240 : (themeKey === 'volcano' || themeKey === 'rainbow' ? 220 : 280);
+        const count = themeKey === 'snow' ? 240 : (themeKey === 'cave' ? 160 : (themeKey === 'volcano' || themeKey === 'rainbow' ? 220 : 280));
         const geo = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
-            positions[i * 3 + 0] = (Math.random() - 0.5) * 48;
-            positions[i * 3 + 1] = Math.random() * 24;
+            positions[i * 3 + 0] = (Math.random() - 0.5) * (themeKey === 'cave' ? 22 : 48);
+            positions[i * 3 + 1] = Math.random() * (themeKey === 'cave' ? 11 : 24);
             positions[i * 3 + 2] = (Math.random() - 0.2) * 75;
         }
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
         const mat = new THREE.PointsMaterial({
-            color: themeKey === 'snow' ? 0xffffff : (themeKey === 'volcano' ? 0xf97316 : (themeKey === 'rainbow' ? 0xfef08a : 0xbae6fd)),
-            size: themeKey === 'snow' ? 0.45 : (themeKey === 'volcano' || themeKey === 'rainbow' ? 0.46 : 0.28),
+            color: themeKey === 'snow' ? 0xffffff : (themeKey === 'cave' ? 0x38bdf8 : (themeKey === 'volcano' ? 0xf97316 : (themeKey === 'rainbow' ? 0xfef08a : 0xbae6fd))),
+            size: themeKey === 'snow' ? 0.45 : (themeKey === 'cave' ? 0.36 : (themeKey === 'volcano' || themeKey === 'rainbow' ? 0.46 : 0.28)),
             transparent: true,
-            opacity: themeKey === 'snow' ? 0.92 : (themeKey === 'volcano' || themeKey === 'rainbow' ? 0.92 : 0.65)
+            opacity: themeKey === 'snow' ? 0.92 : (themeKey === 'cave' ? 0.85 : (themeKey === 'volcano' || themeKey === 'rainbow' ? 0.92 : 0.65))
         });
 
         weatherGroup = new THREE.Points(geo, mat);
@@ -503,7 +553,7 @@ const Engine3D = (() => {
         if (!weatherGroup) return;
         const wType = weatherGroup.userData.type;
         const isRain = wType === 'jungle';
-        const isRising = (wType === 'volcano' || wType === 'rainbow');
+        const isRising = (wType === 'volcano' || wType === 'rainbow' || wType === 'cave');
         // Rain intervals in jungle just like original!
         if (isRain) {
             const rainPhase = Math.sin(timeSec * 0.22);
@@ -512,14 +562,15 @@ const Engine3D = (() => {
         }
         weatherGroup.position.z = playerZ;
         const pos = weatherGroup.geometry.attributes.position;
-        const fallSpeed = isRain ? 28 : (isRising ? -3.8 : 5.5);
+        const fallSpeed = isRain ? 28 : (wType === 'cave' ? -0.9 : (isRising ? -3.8 : 5.5));
+        const maxH = wType === 'cave' ? 11.5 : 24;
         for (let i = 0; i < pos.count; i++) {
             let y = pos.getY(i) - fallSpeed * dt;
             let x = pos.getX(i) + (isRain ? -3.0 : Math.sin(timeSec * 2.5 + i) * 1.8) * dt;
             if (isRising) {
-                if (y > 24) {
+                if (y > maxH) {
                     y = 0.5 + Math.random() * 2;
-                    x = (Math.random() - 0.5) * 48;
+                    x = (Math.random() - 0.5) * (wType === 'cave' ? 22 : 48);
                 }
             } else if (y < 0) {
                 y = 22 + Math.random() * 4;

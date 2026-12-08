@@ -119,27 +119,31 @@ const Levels3D = (() => {
             name: 'Höhle',
             music: 'Cold_Obsidian.mp3',
             theme: { skyColor: '#0d0d14', groundColor: '#0d0d14', surfaceColor: '#3f3f46', sun: { active: false }, headlightOn: true, cave: true },
-            physics: { gravity: 32, jumpVelocity: 14.8, terrainType: 'wavy', amp1: 1.7, freq1: 0.045, amp2: 0.7, freq2: 0.08, levelLength: 620 },
+            physics: { gravity: 32, jumpVelocity: 15.0, terrainType: 'wavy', amp1: 1.7, freq1: 0.045, amp2: 0.7, freq2: 0.08, levelLength: 620 },
+            prefer3DObjects: true,
             fallbackObjects: [
-                { id: 0, spawnDistance: 400, type: 'mud', width: 120, height: 5 },
-                { id: 1, spawnDistance: 800, type: 'borer', speed: 1.2 },
-                { id: 2, spawnDistance: 1100, type: 'bat', speed: 1.5 },
-                { id: 3, spawnDistance: 1400, type: 'falling_rock', speed: 2.5 },
-                { id: 4, spawnDistance: 1800, type: 'mud', width: 180, height: 5 },
-                { id: 5, spawnDistance: 2200, type: 'borer', speed: 1.6 },
-                { id: 6, spawnDistance: 2500, type: 'bat', speed: 1.8 },
-                { id: 7, spawnDistance: 2900, type: 'falling_rock', speed: 3.0 },
-                { id: 8, spawnDistance: 3300, type: 'chasm', width: 100 },
-                { id: 9, spawnDistance: 3700, type: 'borer', speed: 2.0 },
-                { id: 10, spawnDistance: 4000, type: 'bat', speed: 2.2 },
-                { id: 11, spawnDistance: 4400, type: 'mud', width: 200, height: 5 },
-                { id: 12, spawnDistance: 4800, type: 'falling_rock', speed: 3.5 },
-                { id: 13, spawnDistance: 5200, type: 'borer', speed: 1.8 },
-                { id: 14, spawnDistance: 5600, type: 'chasm', width: 80 },
-                { id: 15, spawnDistance: 6000, type: 'bat', speed: 2.5 },
-                { id: 16, spawnDistance: 6400, type: 'falling_rock', speed: 4.0 },
-                { id: 17, spawnDistance: 6800, type: 'borer', speed: 2.5 },
-                { id: 18, spawnDistance: 7100, type: 'mud', width: 150, height: 5 }
+                { id: 0, spawnDistance: 350, type: 'mud', width: 120, height: 5 },
+                { id: 1, spawnDistance: 650, type: 'minecart', speed: 1.8 },
+                { id: 2, spawnDistance: 950, type: 'bat', speed: 1.5 },
+                { id: 3, spawnDistance: 1250, type: 'borer', speed: 1.4 },
+                { id: 4, spawnDistance: 1550, type: 'falling_rock', speed: 2.5 },
+                { id: 5, spawnDistance: 1900, type: 'mud', width: 160, height: 5 },
+                { id: 6, spawnDistance: 2250, type: 'minecart', speed: 2.1 },
+                { id: 7, spawnDistance: 2550, type: 'bat', speed: 1.8 },
+                { id: 8, spawnDistance: 2900, type: 'falling_rock', speed: 3.0 },
+                { id: 9, spawnDistance: 3180, type: 'ramp', width: 70, height: 28, color: '#38bdf8' },
+                { id: 10, spawnDistance: 3320, type: 'chasm', width: 115 },
+                { id: 11, spawnDistance: 3700, type: 'borer', speed: 2.0 },
+                { id: 12, spawnDistance: 4000, type: 'bat', speed: 2.2 },
+                { id: 13, spawnDistance: 4350, type: 'minecart', speed: 2.3 },
+                { id: 14, spawnDistance: 4750, type: 'falling_rock', speed: 3.5 },
+                { id: 15, spawnDistance: 5150, type: 'borer', speed: 1.9 },
+                { id: 16, spawnDistance: 5480, type: 'ramp', width: 75, height: 30, color: '#c084fc' },
+                { id: 17, spawnDistance: 5620, type: 'chasm', width: 110 },
+                { id: 18, spawnDistance: 6000, type: 'bat', speed: 2.5 },
+                { id: 19, spawnDistance: 6400, type: 'minecart', speed: 2.5 },
+                { id: 20, spawnDistance: 6800, type: 'borer', speed: 2.5 },
+                { id: 21, spawnDistance: 7100, type: 'mud', width: 150, height: 5 }
             ]
         },
         6: {
@@ -172,18 +176,34 @@ const Levels3D = (() => {
             name: 'Strand',
             music: 'Snapping_at_the_Blue.mp3',
             theme: { skyColor: '#38bdf8', groundColor: '#fde68a', surfaceColor: '#fcd34d', sun: { active: true, color: '#FFD700' }, headlightOn: false },
-            physics: { gravity: 32, jumpVelocity: 15.0, terrainType: 'wavy', amp1: 1.8, freq1: 0.025, amp2: 0.8, freq2: 0.055, levelLength: 660 },
+            physics: { gravity: 32, jumpVelocity: 15.2, terrainType: 'wavy', amp1: 1.8, freq1: 0.025, amp2: 0.8, freq2: 0.055, levelLength: 660 },
+            prefer3DObjects: true,
             fallbackObjects: [
-                { id: 0, spawnDistance: 300, type: 'water', width: 250 },
-                { id: 1, spawnDistance: 800, type: 'pelican', spawnY: 40, speed: 1.5 },
-                { id: 2, spawnDistance: 1300, type: 'water', width: 300 },
-                { id: 3, spawnDistance: 2500, type: 'water', width: 280 },
-                { id: 4, spawnDistance: 3000, type: 'pelican', spawnY: 60, speed: 1.7 },
-                { id: 5, spawnDistance: 4100, type: 'water', width: 350 },
-                { id: 6, spawnDistance: 5400, type: 'water', width: 250 },
-                { id: 7, spawnDistance: 5900, type: 'pelican', spawnY: 50, speed: 2.0 },
-                { id: 8, spawnDistance: 6900, type: 'water', width: 400 },
-                { id: 9, spawnDistance: 7600, type: 'pelican', spawnY: 30, speed: 2.2 }
+                { id: 0, spawnDistance: 280, type: 'beach_ball', spawnY: 35, speed: 1.3 },
+                { id: 1, spawnDistance: 460, type: 'beach_buggy', speed: 1.7, color: '#06b6d4' },
+                { id: 2, spawnDistance: 720, type: 'ramp', width: 70, height: 28, color: '#f59e0b' },
+                { id: 3, spawnDistance: 840, type: 'water', width: 250 },
+                { id: 4, spawnDistance: 1120, type: 'crab', speed: 1.3 },
+                { id: 5, spawnDistance: 1400, type: 'pelican', spawnY: 45, speed: 1.6 },
+                { id: 6, spawnDistance: 1720, type: 'ice_cream_truck', speed: 1.9 },
+                { id: 7, spawnDistance: 2050, type: 'beach_ball', spawnY: 40, speed: 1.5 },
+                { id: 8, spawnDistance: 2350, type: 'ramp', width: 75, height: 32, color: '#f59e0b' },
+                { id: 9, spawnDistance: 2480, type: 'water', width: 290 },
+                { id: 10, spawnDistance: 2820, type: 'crab', speed: 1.5 },
+                { id: 11, spawnDistance: 3120, type: 'beach_buggy', speed: 2.1, color: '#f472b6' },
+                { id: 12, spawnDistance: 3450, type: 'pelican', spawnY: 55, speed: 1.8 },
+                { id: 13, spawnDistance: 3800, type: 'beach_ball', spawnY: 30, speed: 1.6 },
+                { id: 14, spawnDistance: 4100, type: 'ramp', width: 80, height: 32, color: '#f59e0b' },
+                { id: 15, spawnDistance: 4230, type: 'water', width: 320 },
+                { id: 16, spawnDistance: 4620, type: 'ice_cream_truck', speed: 2.2 },
+                { id: 17, spawnDistance: 4950, type: 'crab', speed: 1.7 },
+                { id: 18, spawnDistance: 5250, type: 'beach_ball', spawnY: 45, speed: 1.7 },
+                { id: 19, spawnDistance: 5580, type: 'beach_buggy', speed: 2.4, color: '#22c55e' },
+                { id: 20, spawnDistance: 5900, type: 'pelican', spawnY: 45, speed: 2.0 },
+                { id: 21, spawnDistance: 6320, type: 'ramp', width: 80, height: 35, color: '#f59e0b' },
+                { id: 22, spawnDistance: 6460, type: 'water', width: 340 },
+                { id: 23, spawnDistance: 6950, type: 'crab', speed: 1.8 },
+                { id: 24, spawnDistance: 7300, type: 'ice_cream_truck', speed: 2.4 }
             ]
         },
         8: {
@@ -319,7 +339,7 @@ const Levels3D = (() => {
                 fetch(`level${clamped}.json`),
                 fetch(`design_level_${clamped}.json`)
             ]);
-            if (resLvl.ok) {
+            if (resLvl.ok && !meta.prefer3DObjects) {
                 const parsed = await resLvl.json();
                 if (Array.isArray(parsed) && parsed.length > 0) objects = parsed;
             }
@@ -391,13 +411,13 @@ const Levels3D = (() => {
         groundMesh.visible = (activeConfig.key !== 'rainbow');
         worldGroup.add(groundMesh);
 
-        // 3) Turquoise Ocean along the right side in Level 7 (Beach) OR Bubbling Molten Lava Sea in Level 9 (Volcano)!
+        // 3) Turquoise Ocean along screen-RIGHT (-X) in Level 7 (Beach) OR Bubbling Molten Lava Sea in Level 9 (Volcano)!
         if (activeConfig.key === 'beach') {
             const oceanGeo = new THREE.PlaneGeometry(120, ROAD_LEN, 2, 10);
             oceanGeo.rotateX(-Math.PI / 2);
             const oceanMat = Engine3D.toonMaterial('#06b6d4', { transparent: true, opacity: 0.88 });
             oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
-            oceanMesh.position.set(70, -0.35, 0);
+            oceanMesh.position.set(-70, -0.35, 0);
             worldGroup.add(oceanMesh);
         } else if (activeConfig.key === 'volcano') {
             const lavaGeo = new THREE.PlaneGeometry(240, ROAD_LEN, 2, 10);
@@ -465,6 +485,21 @@ const Levels3D = (() => {
                 eiffelRef = Models3D.createVolcano(true);
                 eiffelRef.position.set(8, -2, 145);
                 worldGroup.add(eiffelRef);
+            } else if (key === 'beach') {
+                // Iconic red-and-white coastal Lighthouse towering on the ocean horizon!
+                eiffelRef = Models3D.createLighthouse();
+                eiffelRef.position.set(-28, -0.5, 140);
+                worldGroup.add(eiffelRef);
+            } else if (key === 'jungle') {
+                // High leafy Jungle Canopy Vine Arches overhead so the liana monkeys swing out of real treetops!
+                for (let a = 0; a < 5; a++) {
+                    const jArch = Models3D.createJungleArch();
+                    jArch.userData.side = 0;
+                    jArch.userData.xOffset = 0;
+                    jArch.userData.zPos = 12 + a * 44;
+                    worldGroup.add(jArch);
+                    sceneryItems.push(jArch);
+                }
             }
 
             const count = key === 'paris' ? 28 : 34;
@@ -486,8 +521,17 @@ const Levels3D = (() => {
                     prop.scale.setScalar(0.55 + Math.random() * 0.6);
                     distFromEdge = 12 + Math.random() * 28;
                 } else if (key === 'jungle') {
-                    if (Math.random() < 0.78) prop = Models3D.createTree('jungle');
-                    else { prop = Models3D.createMountain('#15803d', false); distFromEdge = 24 + Math.random() * 16; }
+                    const r = Math.random();
+                    if (r < 0.52) {
+                        prop = Models3D.createTree('jungle');
+                        distFromEdge = 3.5 + Math.random() * 14;
+                    } else if (r < 0.86) {
+                        prop = Models3D.createTree('palm');
+                        distFromEdge = 3.0 + Math.random() * 12;
+                    } else {
+                        prop = Models3D.createMountain('#15803d', false);
+                        distFromEdge = 24 + Math.random() * 16;
+                    }
                 } else if (key === 'paris') {
                     if (Math.random() < 0.72) {
                         prop = Models3D.createBuilding(true);
@@ -497,9 +541,27 @@ const Levels3D = (() => {
                         distFromEdge = 3.2 + Math.random() * 1.5;
                     }
                 } else if (key === 'beach') {
-                    prop = Models3D.createTree('palm');
-                    // Put most palms on left side & beach edge so ocean is clear on right
-                    distFromEdge = side === 1 ? (2.5 + Math.random() * 4.0) : (4 + Math.random() * 16);
+                    // Rich vibrant Beach Party scenery: Palms, Umbrellas, Sandcastles, Lifeguard Towers & Sailboats on the ocean!
+                    if (side === -1 && Math.random() < 0.42) {
+                        // Ocean is on screen-RIGHT (-X) -> bobbing white sailboats out on the turquoise sea!
+                        prop = Models3D.createSailboat();
+                        distFromEdge = 16 + Math.random() * 24;
+                    } else {
+                        const r = Math.random();
+                        if (r < 0.36) {
+                            prop = Models3D.createTree('palm');
+                            distFromEdge = 3.2 + Math.random() * 14;
+                        } else if (r < 0.64) {
+                            prop = Models3D.createBeachUmbrella();
+                            distFromEdge = 3.0 + Math.random() * 11;
+                        } else if (r < 0.84) {
+                            prop = Models3D.createSandcastle();
+                            distFromEdge = 3.2 + Math.random() * 8;
+                        } else {
+                            prop = Models3D.createLifeguardTower();
+                            distFromEdge = 6.5 + Math.random() * 9;
+                        }
+                    }
                 } else if (key === 'volcano') {
                     if (Math.random() < 0.34) {
                         prop = Models3D.createVolcano(false);
