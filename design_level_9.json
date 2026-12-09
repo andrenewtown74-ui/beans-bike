@@ -11,18 +11,19 @@
             "xOffset": 140,
             "y": 45
         },
-        "headlightOn": false
+        "headlightOn": false,
+        "weather": "ash"
     },
     "physics": {
-        "gravity": 0.34,
-        "jumpStrength": -6.8,
+        "gravity": 0.30,
+        "jumpStrength": -7.3,
         "horizonY": 155,
         "terrainType": "wavy",
         "baseGroundY": 155,
-        "amplitude1": 22,
-        "frequency1": 0.0028,
-        "amplitude2": 10,
-        "frequency2": 0.0065,
+        "amplitude1": 14,
+        "frequency1": 0.0022,
+        "amplitude2": 5,
+        "frequency2": 0.0045,
         "levelDistance": 7500
     },
     "objects": [

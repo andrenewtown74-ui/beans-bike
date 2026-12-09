@@ -31,6 +31,17 @@
             "speedModifier": 0.4
         },
         {
+            "type": "palm_tree",
+            "count": 5,
+            "minWidth": 30,
+            "maxWidth": 50,
+            "minHeight": 80,
+            "maxHeight": 130,
+            "color1": "#8B4513",
+            "color2": "#228B22",
+            "speedModifier": 0.45
+        },
+        {
             "type": "mountain",
             "count": 3,
             "minWidth": 150,

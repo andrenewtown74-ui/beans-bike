@@ -17,6 +17,10 @@
         "levelDistance": 8000
     },
     "objects": [
-        { "type": "palm_tree", "count": 12, "minWidth": 30, "maxWidth": 50, "minHeight": 80, "maxHeight": 130, "speedModifier": 0.4, "color1": "#8B4513", "color2": "#228B22" }
+        { "type": "lighthouse", "count": 1, "minWidth": 36, "maxWidth": 36, "minHeight": 125, "maxHeight": 125, "speedModifier": 0.05, "color1": "#FFFFFF", "color2": "#EF4444" },
+        { "type": "sailboat", "count": 3, "minWidth": 28, "maxWidth": 42, "minHeight": 32, "maxHeight": 48, "speedModifier": 0.14, "color1": "#FFFFFF", "color2": "#EF4444" },
+        { "type": "palm_tree", "count": 10, "minWidth": 30, "maxWidth": 50, "minHeight": 80, "maxHeight": 130, "speedModifier": 0.4, "color1": "#8B4513", "color2": "#228B22" },
+        { "type": "umbrella", "count": 6, "minWidth": 26, "maxWidth": 36, "minHeight": 28, "maxHeight": 38, "speedModifier": 0.55, "color1": "#EF4444", "color2": "#FACC15" },
+        { "type": "sandcastle", "count": 4, "minWidth": 30, "maxWidth": 42, "minHeight": 24, "maxHeight": 34, "speedModifier": 0.6, "color1": "#F59E0B", "color2": "#EF4444" }
     ]
 }

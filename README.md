@@ -59,7 +59,8 @@ Das Spiel erkennt Touch-Geräte automatisch (inkl. Hochformat-Weitwinkel und kom
 * **Vollbild auf dem iPhone:** Seite in Safari öffnen → **Teilen (`□↑`)** → **„Zum Home-Bildschirm“** → über das App-Icon randlos im Vollbild starten.
 
 ### Klassische 2D-Version (`index2d.html`)
-* **Tastatur:** `A`/`D` oder Pfeiltasten (Bremsen/Gas), `N` (Hinterrad springen), `M` (Vorderrad springen), `1`–`8` (Level-Sprung).
+* **Alle 10 Welten** (inkl. aufgewertetem Dschungel, Kristall-Höhle, Beach-Party-Strand, Vulkan-Insel & Regenbogen-Wolkenstraße!).
+* **Tastatur:** `A`/`D` oder Pfeiltasten (Bremsen/Gas), `N` (Hinterrad springen), `M` (Vorderrad springen), `1`–`9` & `0` (Level-Sprung 1–10).
 * **Touch:** Direkt auf Vorder-/Hinterrad tippen und ziehen.
 
 ---

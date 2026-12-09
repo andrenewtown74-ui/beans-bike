@@ -19,7 +19,7 @@ function drawEnvironment(moveScale) {
         ctx.fill();
     }
 
-    const drawOrder = ['star', 'planet', 'eiffel', 'mountain', 'tree', 'palm_tree', 'building', 'stadium_stand'];
+    const drawOrder = ['star', 'planet', 'rainbow_arch', 'volcano', 'lighthouse', 'sailboat', 'eiffel', 'mountain', 'tree', 'palm_tree', 'cave_crystal', 'umbrella', 'sandcastle', 'building', 'stadium_stand'];
     let horizon = getHorizonY();
 
     drawOrder.forEach(function(type) {
@@ -147,6 +147,116 @@ function drawEnvironment(moveScale) {
                 ctx.fillStyle = '#5C4033';
                 ctx.beginPath(); ctx.arc(bg.x + bg.width/2 - 4, horizon - bg.height + 12, 5, 0, Math.PI*2); ctx.fill();
                 ctx.beginPath(); ctx.arc(bg.x + bg.width/2 + 6, horizon - bg.height + 12, 5, 0, Math.PI*2); ctx.fill();
+            } else if (bg.type === 'volcano') {
+                let vx = bg.x, vw = bg.width, vh = bg.height;
+                let vy = horizon + 10;
+                ctx.fillStyle = bg.color1 || '#292524';
+                ctx.beginPath();
+                ctx.moveTo(vx, vy);
+                ctx.lineTo(vx + vw * 0.38, vy - vh);
+                ctx.lineTo(vx + vw * 0.62, vy - vh);
+                ctx.lineTo(vx + vw, vy);
+                ctx.closePath();
+                ctx.fill();
+                // Glowing lava crater + lava river streaming all the way down the slope
+                ctx.fillStyle = bg.color2 || '#f97316';
+                ctx.beginPath();
+                ctx.ellipse(vx + vw * 0.5, vy - vh, vw * 0.12, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(vx + vw * 0.46, vy - vh + 2);
+                ctx.lineTo(vx + vw * 0.36, vy);
+                ctx.lineTo(vx + vw * 0.44, vy);
+                ctx.lineTo(vx + vw * 0.52, vy - vh + 2);
+                ctx.closePath();
+                ctx.fill();
+                // Smoke puff
+                ctx.fillStyle = 'rgba(120, 113, 108, 0.55)';
+                ctx.beginPath();
+                ctx.arc(vx + vw * 0.5, vy - vh - 16, 14, 0, Math.PI * 2);
+                ctx.arc(vx + vw * 0.57, vy - vh - 26, 10, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (bg.type === 'rainbow_arch') {
+                let rx = bg.x + bg.width / 2;
+                let ry = horizon + 15;
+                const bands = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'];
+                bands.forEach(function(col, idx) {
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, Math.max(15, bg.height - idx * 5), Math.PI, 0);
+                    ctx.stroke();
+                });
+                // Fluffy clouds on ends
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(rx - bg.height + 10, ry - 4, 14, 0, Math.PI * 2);
+                ctx.arc(rx + bg.height - 10, ry - 4, 14, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (bg.type === 'lighthouse') {
+                let lx = bg.x, lw = bg.width, lh = bg.height, ly = horizon + 5;
+                for (let s = 0; s < 4; s++) {
+                    ctx.fillStyle = s % 2 === 0 ? '#FFFFFF' : '#EF4444';
+                    ctx.fillRect(lx + s * 2, ly - (s + 1) * (lh / 4), lw - s * 4, lh / 4 + 1);
+                }
+                ctx.fillStyle = '#FEF08A';
+                ctx.fillRect(lx + lw * 0.25, ly - lh - 12, lw * 0.5, 12);
+                ctx.fillStyle = '#DC2626';
+                ctx.beginPath();
+                ctx.moveTo(lx + lw * 0.2, ly - lh - 12);
+                ctx.lineTo(lx + lw * 0.5, ly - lh - 24);
+                ctx.lineTo(lx + lw * 0.8, ly - lh - 12);
+                ctx.fill();
+            } else if (bg.type === 'sailboat') {
+                let sx = bg.x, sy = horizon - 8;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.moveTo(sx, sy); ctx.lineTo(sx + bg.width, sy); ctx.lineTo(sx + bg.width * 0.8, sy + 8); ctx.lineTo(sx + bg.width * 0.2, sy + 8);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#FEF08A';
+                ctx.beginPath();
+                ctx.moveTo(sx + bg.width * 0.5, sy - bg.height * 0.75);
+                ctx.lineTo(sx + bg.width * 0.9, sy - 2);
+                ctx.lineTo(sx + bg.width * 0.5, sy - 2);
+                ctx.closePath(); ctx.fill();
+            } else if (bg.type === 'umbrella') {
+                let ux = bg.x, uy = horizon + 5;
+                ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(ux + bg.width / 2, uy); ctx.lineTo(ux + bg.width / 2, uy - bg.height); ctx.stroke();
+                ctx.fillStyle = bg.color1 || '#EF4444';
+                ctx.beginPath(); ctx.arc(ux + bg.width / 2, uy - bg.height + 6, bg.width / 2, Math.PI, 0); ctx.fill();
+                ctx.fillStyle = bg.color2 || '#FACC15';
+                ctx.fillRect(ux, uy - 2, bg.width, 4);
+            } else if (bg.type === 'sandcastle') {
+                let sx = bg.x, sy = horizon + 5, sw = bg.width, sh = bg.height;
+                ctx.fillStyle = bg.color1 || '#F59E0B';
+                ctx.fillRect(sx, sy - sh * 0.65, sw, sh * 0.65);
+                ctx.fillRect(sx - 3, sy - sh, 8, sh);
+                ctx.fillRect(sx + sw - 5, sy - sh, 8, sh);
+                // Flagpole connecting castle to red flag
+                ctx.strokeStyle = '#78350F';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(sx + sw / 2, sy - sh * 0.65); ctx.lineTo(sx + sw / 2, sy - sh - 9); ctx.stroke();
+                ctx.fillStyle = bg.color2 || '#EF4444';
+                ctx.beginPath(); ctx.moveTo(sx + sw / 2, sy - sh - 9); ctx.lineTo(sx + sw / 2 + 11, sy - sh - 5); ctx.lineTo(sx + sw / 2, sy - sh - 1); ctx.closePath(); ctx.fill();
+            } else if (bg.type === 'cave_crystal') {
+                let cx = bg.x, cy = horizon + 8;
+                ctx.fillStyle = (Math.floor(bg.width) % 2 === 0) ? (bg.color1 || '#38bdf8') : (bg.color2 || '#c084fc');
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + bg.width * 0.35, cy - bg.height);
+                ctx.lineTo(cx + bg.width * 0.7, cy);
+                ctx.closePath();
+                ctx.fill();
+                // Hanging miner lantern on cord with dark cap
+                let lx = cx + bg.width * 0.35;
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 44); ctx.stroke();
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(lx - 4, 42, 8, 3);
+                ctx.fillStyle = '#FEF08A';
+                ctx.fillRect(lx - 3, 45, 6, 8);
             } else if (bg.type === 'building') {
                 ctx.fillStyle = bg.color1;
                 ctx.fillRect(bg.x, horizon + 5 - bg.height, bg.width, bg.height);
@@ -258,34 +368,59 @@ function drawEnvironment(moveScale) {
     ctx.lineTo(canvas.width, canvas.height);
     ctx.fill();
 
-    ctx.strokeStyle = designData && designData.theme ? designData.theme.surfaceColor : '#228B22';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    let isDrawing = false;
-    
-    for (let x = 0; x <= canvas.width; x += 5) {
-        let isChasm = false;
-        let isWater = false;
-        let waterObs = null;
-        for (let obs of obstacles) {
-            if ((obs.type === 'chasm' || obs.type === 'lava' || obs.type === 'liana_bridge') && x >= obs.x && x <= obs.x + obs.width) isChasm = true;
-            if (obs.type === 'water' && x >= obs.x && x <= obs.x + obs.width) { isWater = true; waterObs = obs; }
-        }
-        if (!isChasm) {
-            let ty;
-            if (isWater) {
-                let progress = (x - waterObs.x) / waterObs.width;
-                ty = getTerrainY(worldDistance + x) + 5 + Math.sin(progress * Math.PI) * 60;
-            } else {
-                ty = getTerrainY(worldDistance + x) + 5;
+    if (designData && designData.theme && designData.theme.rainbow) {
+        // 6-stripe glowing 2D Rainbow Road surface ribbon!
+        const rBands = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'];
+        rBands.forEach(function(col, idx) {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            let drawingBand = false;
+            for (let x = 0; x <= canvas.width; x += 5) {
+                let isChasm = false;
+                for (let obs of obstacles) {
+                    if ((obs.type === 'chasm' || obs.type === 'lava') && x >= obs.x && x <= obs.x + obs.width) isChasm = true;
+                }
+                if (!isChasm) {
+                    let ty = getTerrainY(worldDistance + x) + 5 + idx * 3;
+                    if (!drawingBand) { ctx.moveTo(x, ty); drawingBand = true; }
+                    else ctx.lineTo(x, ty);
+                } else {
+                    drawingBand = false;
+                }
             }
-            if (!isDrawing) { ctx.moveTo(x, ty); isDrawing = true; }
-            else { ctx.lineTo(x, ty); }
-        } else {
-            isDrawing = false;
+            ctx.stroke();
+        });
+    } else {
+        ctx.strokeStyle = designData && designData.theme ? designData.theme.surfaceColor : '#228B22';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        let isDrawing = false;
+        
+        for (let x = 0; x <= canvas.width; x += 5) {
+            let isChasm = false;
+            let isWater = false;
+            let waterObs = null;
+            for (let obs of obstacles) {
+                if ((obs.type === 'chasm' || obs.type === 'lava' || obs.type === 'liana_bridge') && x >= obs.x && x <= obs.x + obs.width) isChasm = true;
+                if (obs.type === 'water' && x >= obs.x && x <= obs.x + obs.width) { isWater = true; waterObs = obs; }
+            }
+            if (!isChasm) {
+                let ty;
+                if (isWater) {
+                    let progress = (x - waterObs.x) / waterObs.width;
+                    ty = getTerrainY(worldDistance + x) + 5 + Math.sin(progress * Math.PI) * 60;
+                } else {
+                    ty = getTerrainY(worldDistance + x) + 5;
+                }
+                if (!isDrawing) { ctx.moveTo(x, ty); isDrawing = true; }
+                else { ctx.lineTo(x, ty); }
+            } else {
+                isDrawing = false;
+            }
         }
+        ctx.stroke();
     }
-    ctx.stroke();
 
     ctx.fillStyle = 'rgba(0, 150, 255, 0.6)';
     for (let obs of obstacles) {
@@ -338,16 +473,19 @@ function drawEnvironment(moveScale) {
 }
 
 function drawWeather(timeScale) {
-    if (!designData || !designData.theme || !designData.theme.weather) return;
-    let weatherType = designData.theme.weather;
+    let hasWeather = !!(designData && designData.theme && designData.theme.weather);
+    let weatherType = hasWeather ? designData.theme.weather : null;
+    let isRaining = false;
 
-    if (weatherType === 'rain_intervals') {
-        isRaining = (Math.floor(worldDistance / 2000) % 2 !== 0);
-    } else {
-        isRaining = true;
+    if (hasWeather) {
+        if (weatherType === 'rain_intervals') {
+            isRaining = (Math.floor(worldDistance / 2000) % 2 !== 0);
+        } else {
+            isRaining = true;
+        }
     }
 
-    if (isRaining && window.weatherParticles.length < 150) {
+    if (hasWeather && isRaining && window.weatherParticles.length < 150) {
         let vxBase = 0, vyBase = 0, colorStr = '';
         if (weatherType === 'rain_intervals' || weatherType === 'rain') {
             vyBase = 12 + Math.random() * 5;
@@ -377,6 +515,51 @@ function drawWeather(timeScale) {
         for (let i = window.weatherParticles.length - 1; i >= 0; i--) {
             let p = window.weatherParticles[i];
             
+            if (p.type === 'debris' || p.type === 'wheel_debris' || p.type === 'spark') {
+                p.life -= 0.016 * timeScale;
+                if (p.life <= 0) {
+                    window.weatherParticles.splice(i, 1);
+                    continue;
+                }
+                p.vy += (p.gravity || 0.28) * timeScale;
+                p.x += (p.vx - (isCrashing ? 0 : gameSpeed * 0.65)) * timeScale;
+                p.y += p.vy * timeScale;
+                p.rot = (p.rot || 0) + (p.rotV || 0) * timeScale;
+
+                let gy = getTerrainY(worldDistance + p.x) + 4;
+                if (p.y >= gy && p.vy > 0) {
+                    p.y = gy;
+                    p.vy = -p.vy * (p.type === 'wheel_debris' ? 0.58 : 0.42);
+                    p.vx *= 0.78;
+                    p.rotV = (p.rotV || 0) * 0.85;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, p.life * 1.4);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot || 0);
+                if (p.type === 'wheel_debris') {
+                    ctx.fillStyle = '#111111';
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.arc(0, 0, p.size || 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#E2E8F0';
+                    ctx.beginPath(); ctx.arc(0, 0, (p.size || 6) * 0.4, 0, Math.PI * 2); ctx.fill();
+                } else if (p.type === 'spark') {
+                    ctx.fillStyle = p.color || '#FACC15';
+                    ctx.fillRect(-2.5, -2.5, 5, 5);
+                } else {
+                    ctx.fillStyle = p.color || '#EF4444';
+                    ctx.strokeStyle = '#111111';
+                    ctx.lineWidth = 1.2;
+                    let w = p.w || 10, h = p.h || 5;
+                    ctx.fillRect(-w / 2, -h / 2, w, h);
+                    ctx.strokeRect(-w / 2, -h / 2, w, h);
+                }
+                ctx.restore();
+                continue;
+            }
+
             if (p.type === 'smoke') {
                 p.life -= 0.02 * timeScale;
                 if (p.life <= 0) {
@@ -1009,7 +1192,57 @@ function drawFlyingObjects() {
             ctx.arc(-3, -4, 2, 0, Math.PI * 2);
             ctx.fill();
         }
-        else if (['car', 'snowcat', 'rover', 'jeep', 'borer', 'taxi', 'uber'].includes(obj.type)) {
+        else if (obj.type === 'phoenix') {
+            ctx.fillStyle = '#F97316';
+            ctx.beginPath(); ctx.ellipse(0, 0, 12, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            let wingY = Math.sin(performance.now() * 0.025) * 10;
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, -12 + wingY); ctx.lineTo(8, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#EF4444';
+            ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(24, -4); ctx.lineTo(20, 4); ctx.closePath(); ctx.fill();
+        }
+        else if (obj.type === 'shooting_star') {
+            ctx.fillStyle = 'rgba(244, 114, 182, 0.7)';
+            ctx.beginPath(); ctx.moveTo(6, -5); ctx.lineTo(30, 0); ctx.lineTo(6, 5); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath();
+            for (let k = 0; k < 10; k++) {
+                let r = k % 2 === 0 ? 10 : 4.5;
+                let a = (k * Math.PI) / 5 - Math.PI / 2;
+                if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        else if (obj.type === 'star_ring') {
+            ctx.strokeStyle = '#FACC15';
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.ellipse(0, 0, 14, 24, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.ellipse(0, 0, 16, 26, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        else if (obj.type === 'beach_ball') {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#EF4444';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 10, 0, Math.PI * 0.66); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#38BDF8';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 10, Math.PI * 0.66, Math.PI * 1.33); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 10, Math.PI * 1.33, Math.PI * 2); ctx.closePath(); ctx.fill();
+        }
+        else if (obj.type === 'crab') {
+            ctx.fillStyle = '#EF4444';
+            ctx.beginPath(); ctx.ellipse(0, 0, 11, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath(); ctx.arc(-4, -8, 3, 0, Math.PI * 2); ctx.arc(4, -8, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#000';
+            ctx.beginPath(); ctx.arc(-4, -8, 1.3, 0, Math.PI * 2); ctx.arc(4, -8, 1.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#DC2626';
+            ctx.beginPath(); ctx.arc(-13, -5, 4, 0, Math.PI * 2); ctx.arc(13, -5, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        else if (['car', 'snowcat', 'rover', 'jeep', 'borer', 'minecart', 'taxi', 'uber', 'beach_buggy', 'ice_cream_truck', 'monster_truck', 'ufo'].includes(obj.type)) {
 
             // Rotation visuell anwenden
             if (obj.rotation) {
@@ -1098,6 +1331,70 @@ function drawFlyingObjects() {
                 ctx.fillStyle = '#333';
                 ctx.fillRect(10, -5, 40, 10);
             }
+            else if (obj.type === 'minecart') {
+                ctx.fillStyle = '#78350F';
+                ctx.fillRect(2, -22, 42, 17);
+                ctx.strokeRect(2, -22, 42, 17);
+                ctx.fillStyle = '#FACC15';
+                ctx.beginPath(); ctx.arc(16, -24, 8, Math.PI, 0); ctx.arc(28, -24, 7, Math.PI, 0); ctx.fill();
+                ctx.fillStyle = '#38BDF8';
+                ctx.beginPath(); ctx.moveTo(32, -22); ctx.lineTo(37, -33); ctx.lineTo(42, -22); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#334155';
+                ctx.beginPath(); ctx.arc(12, -4, 5, 0, Math.PI * 2); ctx.arc(34, -4, 5, 0, Math.PI * 2); ctx.fill();
+            }
+            else if (obj.type === 'beach_buggy') {
+                ctx.fillStyle = obj.color || '#06B6D4';
+                ctx.fillRect(0, -18, 52, 12);
+                ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(10, -18); ctx.lineTo(15, -30); ctx.lineTo(40, -30); ctx.lineTo(44, -18); ctx.stroke();
+                // Pink surfboard on roof!
+                ctx.fillStyle = '#F472B6';
+                ctx.beginPath(); ctx.ellipse(27, -33, 22, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#111';
+                ctx.beginPath(); ctx.arc(12, -5, 7, 0, Math.PI * 2); ctx.arc(42, -5, 7, 0, Math.PI * 2); ctx.fill();
+            }
+            else if (obj.type === 'ice_cream_truck') {
+                ctx.fillStyle = '#FBCFE8';
+                ctx.fillRect(0, -18, 60, 14);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, -34, 60, 16);
+                ctx.fillStyle = '#38BDF8';
+                ctx.fillRect(10, -30, 26, 6);
+                ctx.fillStyle = '#ADD8E6';
+                ctx.fillRect(42, -31, 14, 10);
+                // Giant Ice Cream Cone on roof!
+                ctx.fillStyle = '#D97706';
+                ctx.beginPath(); ctx.moveTo(24, -34); ctx.lineTo(30, -45); ctx.lineTo(36, -34); ctx.fill();
+                ctx.fillStyle = '#F472B6';
+                ctx.beginPath(); ctx.arc(30, -47, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#111';
+                ctx.beginPath(); ctx.arc(14, -5, 6, 0, Math.PI * 2); ctx.arc(48, -5, 6, 0, Math.PI * 2); ctx.fill();
+            }
+            else if (obj.type === 'monster_truck') {
+                ctx.fillStyle = obj.color || '#EF4444';
+                ctx.fillRect(2, -32, 64, 14);
+                ctx.fillRect(18, -44, 28, 12);
+                ctx.fillStyle = '#FDE68A';
+                ctx.fillRect(32, -42, 12, 8);
+                ctx.fillStyle = '#FACC15';
+                ctx.fillRect(4, -26, 60, 4);
+                // Giant Monster Truck Wheels!
+                ctx.fillStyle = '#111';
+                ctx.beginPath(); ctx.arc(14, -10, 11, 0, Math.PI * 2); ctx.arc(54, -10, 11, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#E2E8F0';
+                ctx.beginPath(); ctx.arc(14, -10, 4, 0, Math.PI * 2); ctx.arc(54, -10, 4, 0, Math.PI * 2); ctx.fill();
+            }
+            else if (obj.type === 'ufo') {
+                // Hovering glowing cartoon UFO!
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+                ctx.beginPath(); ctx.moveTo(16, -12); ctx.lineTo(42, -12); ctx.lineTo(50, 0); ctx.lineTo(8, 0); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#7DD3FC';
+                ctx.beginPath(); ctx.arc(29, -22, 13, Math.PI, 0); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#22C55E';
+                ctx.beginPath(); ctx.arc(29, -25, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = obj.color || '#94A3B8';
+                ctx.beginPath(); ctx.ellipse(29, -18, 28, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
 
             if (obj.crashed) {
                 ctx.fillStyle = '#FF0000';
@@ -1123,9 +1420,9 @@ function drawFlyingObjects() {
                     ctx.font = 'bold 12px Arial';
                     ctx.fillText('!#@*%', 14, -47);
                 }
-            } else if (obj.type !== 'uber' && obj.type !== 'borer' && obj.type !== 'rover') {
+            } else if (obj.type !== 'uber' && obj.type !== 'borer' && obj.type !== 'rover' && obj.type !== 'ufo') {
                 ctx.fillStyle = '#FFD700';
-                let lightX = (obj.type === 'snowcat') ? 55 : (obj.type === 'jeep' ? 50 : 45);
+                let lightX = (obj.type === 'monster_truck') ? 62 : (obj.type === 'ice_cream_truck' ? 58 : (obj.type === 'snowcat' ? 55 : (obj.type === 'jeep' || obj.type === 'beach_buggy' ? 50 : (obj.type === 'minecart' ? 42 : 45))));
                 ctx.fillRect(lightX, -15, 5, 5);
                 
                 let grad = ctx.createLinearGradient(lightX + 5, -12, lightX + 55, -12);

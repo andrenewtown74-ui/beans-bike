@@ -11,7 +11,8 @@
             "xOffset": 150,
             "y": 35
         },
-        "headlightOn": false
+        "headlightOn": false,
+        "rainbow": true
     },
     "physics": {
         "gravity": 0.27,
@@ -19,13 +20,14 @@
         "horizonY": 150,
         "terrainType": "wavy",
         "baseGroundY": 150,
-        "amplitude1": 26,
-        "frequency1": 0.0022,
-        "amplitude2": 12,
-        "frequency2": 0.0052,
+        "amplitude1": 16,
+        "frequency1": 0.0020,
+        "amplitude2": 6,
+        "frequency2": 0.0042,
         "levelDistance": 7500
     },
     "objects": [
-        { "type": "rainbow_arch", "count": 6, "minWidth": 180, "maxWidth": 220, "minHeight": 120, "maxHeight": 160, "speedModifier": 0.3 }
+        { "type": "star", "count": 45, "minWidth": 1, "maxWidth": 3, "minHeight": 20, "maxHeight": 140, "color1": "#FFFFFF", "color2": "", "speedModifier": 0.03 },
+        { "type": "rainbow_arch", "count": 4, "minWidth": 160, "maxWidth": 220, "minHeight": 90, "maxHeight": 130, "speedModifier": 0.25 }
     ]
 }

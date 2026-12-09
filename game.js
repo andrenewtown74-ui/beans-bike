@@ -191,6 +191,15 @@ function updateMusic() {
     if (designData && designData.theme && designData.theme.music) {
         if (typeof bgMusic !== 'undefined' && !bgMusic.src.endsWith(designData.theme.music)) {
             bgMusic.pause();
+            bgMusic.onerror = function() {
+                if ((currentLevel === 9 || currentLevel === 10) && !bgMusic.src.endsWith('Overtime_Rush.mp3')) {
+                    bgMusic.onerror = null;
+                    bgMusic.src = 'Overtime_Rush.mp3';
+                    if (isGameRunning && !isLevelComplete) {
+                        bgMusic.play().catch(function() {});
+                    }
+                }
+            };
             bgMusic.src = designData.theme.music;
             if (isGameRunning && !isLevelComplete) {
                 bgMusic.play().catch(function(err) {});
@@ -441,7 +450,7 @@ function handleInputEvent() {
     }
     if (isLevelComplete && bikeStopped) {
         instructionEl.classList.add('hidden');
-        if (currentLevel >= 8) { 
+        if (currentLevel >= 10) { 
             startNewGame();
         } else {
             advanceLevel();
@@ -479,8 +488,8 @@ function jump(wheel) {
 window.addEventListener('keydown', function(e) {
     if (isPopupOpen) return; 
 
-    if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8'].includes(e.code)) {
-        currentLevel = parseInt(e.key.replace('Digit', ''));
+    if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'].includes(e.code)) {
+        currentLevel = e.code === 'Digit0' ? 10 : parseInt(e.code.replace('Digit', ''), 10);
         levelStartScore = score; 
         document.getElementById('start-menu-buttons').classList.add('hidden');
         loadLevelData(currentLevel).then(function() {
@@ -674,8 +683,8 @@ function spawnObstaclesFromData(timeScale, moveScale) {
     while (nextObstacleIndex < levelData.length && worldDistance >= levelData[nextObstacleIndex].spawnDistance) {
         let nextObs = levelData[nextObstacleIndex];
         
-        const vehicleTypes = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'taxi', 'uber'];
-        const flyingObjTypes = ['wasp', 'bird', 'meteorite', 'monkey', 'bat', 'fireball', 'falling_rock', 'pigeon', 'pigeon_poop', 'cyclist', 'escooter', 'pelican', 'soccer_ball', 'striker', 'goalkeeper', 'soccer_goal'];
+        const vehicleTypes = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'minecart', 'taxi', 'uber', 'beach_buggy', 'ice_cream_truck', 'monster_truck', 'ufo'];
+        const flyingObjTypes = ['wasp', 'bird', 'meteorite', 'monkey', 'bat', 'fireball', 'falling_rock', 'pigeon', 'pigeon_poop', 'cyclist', 'escooter', 'pelican', 'soccer_ball', 'striker', 'goalkeeper', 'soccer_goal', 'phoenix', 'shooting_star', 'star_ring', 'beach_ball', 'crab'];
         
         if (flyingObjTypes.concat(vehicleTypes).includes(nextObs.type)) {
             let startY = 100;
@@ -714,9 +723,21 @@ function spawnObstaclesFromData(timeScale, moveScale) {
                 startY = canvas.height + 20; 
                 vxVal = -gameSpeed; 
                 vyVal = -8; 
-            } else if (nextObs.type === 'pigeon' || nextObs.type === 'pelican') {
+            } else if (nextObs.type === 'pigeon' || nextObs.type === 'pelican' || nextObs.type === 'phoenix' || nextObs.type === 'shooting_star') {
                 startY = nextObs.spawnY !== undefined ? nextObs.spawnY : 50;
                 vxVal = -speedVal * 1.5;
+            } else if (nextObs.type === 'star_ring') {
+                let tY = getTerrainY(worldDistance + spawnX);
+                startY = tY - 52;
+                vxVal = 0;
+            } else if (nextObs.type === 'crab') {
+                vxVal = -speedVal * 0.9;
+                startY = getTerrainY(worldDistance + spawnX);
+            } else if (nextObs.type === 'beach_ball') {
+                let tY = getTerrainY(worldDistance + spawnX);
+                startY = tY - 45;
+                vxVal = -speedVal * 1.1;
+                vyVal = -2.5;
             } else if (nextObs.type === 'soccer_goal') {
                 vxVal = 0; 
                 startY = getTerrainY(worldDistance + spawnX);
@@ -927,7 +948,7 @@ function gameLoop(timestamp) {
                     hasPlayedFanfare = true;
                     // Ein Leben hochzaehlen bei erfolgreichem Levelabschluss
                     lives++;
-                    if (currentLevel >= 8) { 
+                    if (currentLevel >= 10) { 
                         titleEl.innerText = "Herzlichen Glückwunsch!";
                         if (!window.scoreSubmitted && score > 0) {
                             showNamePopup();

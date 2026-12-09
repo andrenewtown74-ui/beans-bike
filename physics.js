@@ -86,6 +86,7 @@ function updateWheel(wheel, timeScale) {
     wheel.inWater = false;
     let waterSurfaceY = currentSurface;
     let onRamp = false;
+    let onLaunchRamp = false;
     let overChasm = false;
 
     for (let obs of obstacles) {
@@ -111,7 +112,8 @@ function updateWheel(wheel, timeScale) {
                 wheel.isHittingWall = true;
             } else if (surface < currentSurface) {
                 currentSurface = surface;
-                if (obs.type === 'ramp' || obs.type === 'round' || obs.type === 'hill') onRamp = true;
+                if (obs.type === 'ramp') { onRamp = true; onLaunchRamp = true; }
+                else if (obs.type === 'round' || obs.type === 'hill') onRamp = true;
             }
         }
     }
@@ -131,8 +133,12 @@ function updateWheel(wheel, timeScale) {
     if (wheel.y >= currentSurface && !overChasm) {
         wheel.y = currentSurface;
         wheel.onSurface = true; 
-        if (onRamp && !wheel.isHittingWall) {
-            wheel.vy = -gameSpeed * 1.5; 
+        if (onLaunchRamp && !wheel.isHittingWall) {
+            wheel.vy = Math.min(-gameSpeed * 2.2, -7.2);
+            gameSpeed = Math.min(gameSpeed + 0.12 * timeScale, 3.8);
+            wheel.isJumping = true;
+        } else if (onRamp && !wheel.isHittingWall) {
+            wheel.vy = -gameSpeed * 1.5;
             wheel.isJumping = true;
         } else {
             if (wheel.vy > 2) wheel.vy = -wheel.vy * 0.3;
@@ -203,7 +209,9 @@ function handleFrameCollision(timeScale) {
         player.frontWheel.y -= maxPenetration;
         if (player.rearWheel.vy > 0) player.rearWheel.vy *= 0.5;
         if (player.frontWheel.vy > 0) player.frontWheel.vy *= 0.5;
-        isScraping = true;
+        if (maxPenetration > 3.0) {
+            isScraping = true;
+        }
         player.rearWheel.onSurface = true;
         player.frontWheel.onSurface = true;
     }
@@ -306,12 +314,90 @@ function updateCrashAnimation(timeScale) {
     }
 }
 
+function shatter2DVehicle(obj, carW) {
+    if (!obj || obj.shattered) return;
+    obj.shattered = true;
+    if (typeof stopEngineSound === 'function') stopEngineSound(obj);
+    if (typeof playCrash === 'function') playCrash();
+
+    const bodyCol = obj.color || (
+        obj.type === 'taxi' ? '#FFFFFF' :
+        obj.type === 'snowcat' ? '#FF4500' :
+        obj.type === 'jeep' ? '#556B2F' :
+        obj.type === 'ice_cream_truck' ? '#FBCFE8' :
+        obj.type === 'beach_buggy' ? '#06B6D4' :
+        obj.type === 'minecart' ? '#FACC15' :
+        obj.type === 'ufo' ? '#38BDF8' :
+        obj.type === 'uber' ? '#1E293B' : '#EF4444'
+    );
+    const cx = obj.x + (carW || 50) * 0.5;
+    const cy = obj.y - 16;
+
+    // 1) Flying colored body panels / metal shreds ("Fetzen")
+    const cols = [bodyCol, '#FACC15', '#94A3B8', bodyCol, '#334155'];
+    for (let k = 0; k < 12; k++) {
+        window.weatherParticles.push({
+            x: cx + (Math.random() - 0.5) * 32,
+            y: cy + (Math.random() - 0.5) * 16,
+            vx: (obj.vx || 1) * 0.5 + (Math.random() - 0.4) * 6,
+            vy: -3.5 - Math.random() * 5.5,
+            w: 6 + Math.random() * 10,
+            h: 3 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            rotV: (Math.random() - 0.5) * 0.45,
+            type: 'debris',
+            color: cols[k % cols.length],
+            life: 1.4 + Math.random() * 0.7
+        });
+    }
+
+    // 2) 2 Flying bouncing rubber tires!
+    const wheelSize = obj.type === 'monster_truck' ? 10 : 6;
+    [-14, 14].forEach(function(offX) {
+        window.weatherParticles.push({
+            x: cx + offX,
+            y: obj.y - 6,
+            vx: (obj.vx || 1) * 0.6 + (offX > 0 ? 2.5 : -2.2) + (Math.random() - 0.5) * 2,
+            vy: -4.5 - Math.random() * 3.5,
+            size: wheelSize,
+            rot: 0,
+            rotV: offX > 0 ? 0.35 : -0.35,
+            type: 'wheel_debris',
+            life: 1.8 + Math.random() * 0.5
+        });
+    });
+
+    // 3) Fiery cartoon sparks & smoke cloud!
+    for (let s = 0; s < 10; s++) {
+        window.weatherParticles.push({
+            x: cx + (Math.random() - 0.5) * 20,
+            y: cy + (Math.random() - 0.5) * 12,
+            vx: (Math.random() - 0.5) * 7,
+            vy: -2 - Math.random() * 5,
+            type: 'spark',
+            color: s % 2 === 0 ? '#FACC15' : '#F97316',
+            life: 0.7 + Math.random() * 0.4
+        });
+    }
+    for (let sm = 0; sm < 5; sm++) {
+        window.weatherParticles.push({
+            x: cx + (Math.random() - 0.5) * 24,
+            y: cy - Math.random() * 10,
+            vx: (Math.random() - 0.5) * 1.6,
+            vy: -1.0 - Math.random() * 1.4,
+            type: 'smoke',
+            color: 'rgba(150, 150, 150, 0.7)',
+            life: 1.0
+        });
+    }
+}
+
 function updateFlyingObjects(timeScale, moveScale) {
     let cx = (player.rearWheel.x + player.frontWheel.x) / 2;
     let cy = (player.rearWheel.y + player.frontWheel.y) / 2;
     let beanX = cx;
     let beanY = cy - 25;
-    const vehicleTypes = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'taxi', 'uber'];
+    const vehicleTypes = ['car', 'snowcat', 'rover', 'jeep', 'borer', 'minecart', 'taxi', 'uber', 'beach_buggy', 'ice_cream_truck', 'monster_truck', 'ufo'];
 
     for (let i = flyingObjects.length - 1; i >= 0; i--) {
         let obj = flyingObjects[i];
@@ -472,6 +558,10 @@ function updateFlyingObjects(timeScale, moveScale) {
         }
 
         if (vehicleTypes.includes(obj.type)) {
+            if (obj.shattered) {
+                flyingObjects.splice(i, 1);
+                continue;
+            }
             if (!obj.engineStarted && typeof startEngineSound === 'function') {
                 startEngineSound(obj);
             }
@@ -482,6 +572,11 @@ function updateFlyingObjects(timeScale, moveScale) {
             else if (obj.type === 'rover') { carW = 55; roofYOffset = 25; }
             else if (obj.type === 'jeep') { carW = 55; roofYOffset = 35; }
             else if (obj.type === 'borer') { carW = 80; roofYOffset = 40; }
+            else if (obj.type === 'minecart') { carW = 46; roofYOffset = 26; }
+            else if (obj.type === 'beach_buggy') { carW = 54; roofYOffset = 28; }
+            else if (obj.type === 'ice_cream_truck') { carW = 62; roofYOffset = 36; }
+            else if (obj.type === 'monster_truck') { carW = 68; roofYOffset = 42; }
+            else if (obj.type === 'ufo') { carW = 58; roofYOffset = 28; }
 
             let carLeft = obj.x;
             let carRight = obj.x + carW;
@@ -491,8 +586,10 @@ function updateFlyingObjects(timeScale, moveScale) {
             let yRight = getTerrainY(worldDistance + carRight);
             
             let fatalWall = false;
+            let hitObstacleRef = null;
             let overHole = false;
             let onRamp = false;
+            let onLaunchRamp = false;
 
             for (let obs of obstacles) {
                 if (carRight > obs.x && carLeft < obs.x + obs.width) {
@@ -505,8 +602,13 @@ function updateFlyingObjects(timeScale, moveScale) {
                                 yRight = surface;
                             }
                         }
-                    } else if (['crater', 'block', 'ice_block'].includes(obs.type)) {
-                        fatalWall = true;
+                    } else if (['crater', 'block', 'ice_block', 'round'].includes(obs.type)) {
+                        // Only fatal if the vehicle is NOT flying cleanly above the obstacle!
+                        let obsTop = getTerrainY(worldDistance + centerCarX) - (obs.height || 20);
+                        if (obj.y > obsTop + 4) {
+                            fatalWall = true;
+                            hitObstacleRef = obs;
+                        }
                     }
                 }
                 
@@ -514,7 +616,8 @@ function updateFlyingObjects(timeScale, moveScale) {
                 if (sLeft !== null && !['chasm', 'lava', 'water', 'block', 'ice_block', 'crater'].includes(obs.type)) {
                     if (sLeft < currentSurfaceY) {
                         currentSurfaceY = sLeft;
-                        if (['ramp', 'hill', 'round'].includes(obs.type)) onRamp = true;
+                        if (obs.type === 'ramp') { onRamp = true; onLaunchRamp = true; }
+                        else if (['hill'].includes(obs.type)) onRamp = true;
                     }
                 }
                 
@@ -526,33 +629,55 @@ function updateFlyingObjects(timeScale, moveScale) {
                 }
             }
 
-            if (!overHole) {
-                let targetRot = Math.atan2(yRight - currentSurfaceY, carW);
-                obj.rotation = (obj.rotation || 0) + (targetRot - (obj.rotation || 0)) * 0.2;
-            }
-
-            if ((fatalWall || overHole) && !obj.crashed) {
-                obj.crashed = true;
-                obj.speechTimer = 100;
-                if (fatalWall) {
-                    obj.vx = 0; 
-                } else {
-                    obj.vx *= 0.5; 
+            // Check Vehicle-vs-Vehicle collision -> BOTH shatter into flying 2D debris!
+            let vehicleHitOther = false;
+            for (let j = 0; j < flyingObjects.length; j++) {
+                if (i === j) continue;
+                let other = flyingObjects[j];
+                if (!other || other.shattered) continue;
+                if (vehicleTypes.includes(other.type)) {
+                    if (Math.abs(obj.x - other.x) < 48 && Math.abs(obj.y - other.y) < 28) {
+                        shatter2DVehicle(obj, carW);
+                        shatter2DVehicle(other, 55);
+                        vehicleHitOther = true;
+                        break;
+                    }
                 }
-                if (typeof stopEngineSound === 'function') stopEngineSound(obj);
-                if (typeof playHit === 'function') playHit();
+            }
+            if (vehicleHitOther) {
+                flyingObjects.splice(i, 1);
+                continue;
             }
 
+            // Solid obstacle impact -> SHATTER vehicle into 2D Fetzen & smash breakable obstacles!
+            if (fatalWall && !obj.crashed) {
+                if (hitObstacleRef && ['block', 'ice_block', 'round'].includes(hitObstacleRef.type)) {
+                    let oIdx = obstacles.indexOf(hitObstacleRef);
+                    if (oIdx !== -1) obstacles.splice(oIdx, 1);
+                }
+                shatter2DVehicle(obj, carW);
+                flyingObjects.splice(i, 1);
+                continue;
+            }
+
+            // Falling into a deep chasm/lava pit (only if actually dropping into the pit, NOT flying over it!)
+            let groundRefY = getTerrainY(worldDistance + centerCarX);
+            if (overHole && obj.y > groundRefY + 26 && !obj.shattered) {
+                shatter2DVehicle(obj, carW);
+                flyingObjects.splice(i, 1);
+                continue;
+            }
+
+            // Move & Apply Real 2D Gravity + Airborne Rollover Spin!
             if (obj.crashed) {
                 if (obj.vx > 0) {
-                    obj.vx -= 0.1 * timeScale; 
+                    obj.vx -= 0.1 * timeScale;
                     if (obj.vx < 0) obj.vx = 0;
-                    
                     obj.smokeTimer = (obj.smokeTimer || 0) + timeScale;
                     if (obj.smokeTimer > 2) {
                         obj.smokeTimer = 0;
                         window.weatherParticles.push({
-                            x: obj.x + 20 + Math.random() * 20, 
+                            x: obj.x + 20 + Math.random() * 20,
                             y: obj.y - 15,
                             vx: -0.5 + Math.random(),
                             vy: -1 - Math.random(),
@@ -563,30 +688,76 @@ function updateFlyingObjects(timeScale, moveScale) {
                     }
                 }
                 if (obj.speechTimer > 0) obj.speechTimer -= timeScale;
-                
                 obj.x += (obj.vx * timeScale) - (gameSpeed * moveScale);
-                
                 if (overHole) {
                     obj.vy = (obj.vy || 0) + player.gravity * timeScale;
                     obj.y += obj.vy * timeScale;
+                    obj.rotation = (obj.rotation || 0) + 0.08 * timeScale;
                 } else {
                     obj.y = currentSurfaceY;
                     obj.vy = 0;
                 }
-
             } else {
                 obj.x += (obj.vx * timeScale) - (gameSpeed * moveScale);
-                
                 obj.vy = (obj.vy || 0) + player.gravity * timeScale;
                 obj.y += obj.vy * timeScale;
 
                 if (obj.y >= currentSurfaceY && !overHole) {
                     obj.y = currentSurfaceY;
-                    if (onRamp) {
-                        obj.vy = -gameSpeed * 1.2; 
-                    } else {
+
+                    if (obj.airborne) {
+                        obj.airborne = false;
+                        // Check if vehicle over-rotated (Überschlag / landed on roof or nose!) -> SHATTER!
+                        let tiltErr = Math.abs(Math.sin((obj.rotation || 0) * 0.5));
+                        if (tiltErr > 0.52) {
+                            shatter2DVehicle(obj, carW);
+                            flyingObjects.splice(i, 1);
+                            continue;
+                        } else {
+                            // Clean bouncy stunt landing!
+                            obj.rotVel = 0;
+                            obj.vy = obj.vy > 3 ? -obj.vy * 0.25 : 0;
+                            for (let d = 0; d < 4; d++) {
+                                window.weatherParticles.push({
+                                    x: centerCarX + (Math.random() - 0.5) * 24,
+                                    y: obj.y - 4,
+                                    vx: (Math.random() - 0.5) * 3,
+                                    vy: -1.5 - Math.random() * 2,
+                                    type: 'spark',
+                                    color: '#FACC15',
+                                    life: 0.45
+                                });
+                            }
+                        }
+                    }
+
+                    if (onLaunchRamp) {
+                        // BIG REALISTIC RAMP JUMP! Too fast -> dramatic mid-air rollover ("Überschlag")!
+                        obj.airborne = true;
+                        obj.vy = Math.min(-Math.abs(obj.vx) * 1.85, -6.8);
+                        if (obj.vx > 3.1) {
+                            obj.rotVel = 0.085 + Math.random() * 0.075; // wild frontflip rollover!
+                        } else {
+                            obj.rotVel = -0.025; // clean nose-up stunt hop!
+                        }
+                    } else if (onRamp) {
+                        obj.vy = -gameSpeed * 1.3;
+                    } else if (!obj.airborne) {
                         obj.vy = 0;
                     }
+                } else {
+                    // Airborne: spin if rolling over, or gently tilt with trajectory!
+                    if (obj.airborne) {
+                        obj.rotation = (obj.rotation || 0) + (obj.rotVel || 0) * timeScale;
+                    } else if (overHole) {
+                        obj.rotation = (obj.rotation || 0) + 0.05 * timeScale;
+                    }
+                }
+
+                // Follow terrain slope smoothly while driving on solid ground
+                if (!obj.airborne && !overHole) {
+                    let targetRot = Math.atan2(yRight - currentSurfaceY, carW);
+                    obj.rotation = (obj.rotation || 0) + (targetRot - (obj.rotation || 0)) * 0.22;
                 }
                 
                 let rx = player.rearWheel.x, ry = player.rearWheel.y;
@@ -890,10 +1061,35 @@ function updateFlyingObjects(timeScale, moveScale) {
             obj.time = (obj.time || 0) + timeScale * 0.1;
             obj.x += (obj.vx * timeScale) - (gameSpeed * moveScale);
             obj.y = obj.spawnY + Math.sin(obj.time) * 20;
-        } else if (obj.type === 'pelican' && !obj.deflected) {
-            obj.time = (obj.time || 0) + timeScale * 0.08;
+        } else if (obj.type === 'pelican' || obj.type === 'phoenix' || obj.type === 'shooting_star') {
+            if (!obj.deflected) {
+                obj.time = (obj.time || 0) + timeScale * 0.09;
+                obj.x += (obj.vx * timeScale) - (gameSpeed * moveScale);
+                obj.y = obj.spawnY + Math.sin(obj.time) * 16;
+            }
+        } else if (obj.type === 'star_ring' && !obj.deflected) {
+            obj.x -= (gameSpeed * moveScale);
+            obj.y = getTerrainY(worldDistance + obj.x) - 52;
+            let ringDist = Math.hypot(((player.rearWheel.x + player.frontWheel.x) / 2) - obj.x, ((player.rearWheel.y + player.frontWheel.y) / 2 - 15) - obj.y);
+            if (!obj.scored && ringDist < 34) {
+                obj.scored = true;
+                obj.deflected = true;
+                score += 15;
+                if (typeof playScore === 'function') playScore();
+            }
+        } else if (obj.type === 'crab' && !obj.deflected) {
+            obj.time = (obj.time || 0) + timeScale * 0.14;
             obj.x += (obj.vx * timeScale) - (gameSpeed * moveScale);
-            obj.y = obj.spawnY + Math.sin(obj.time) * 15;
+            obj.y = getTerrainY(worldDistance + obj.x) - 6;
+        } else if (obj.type === 'beach_ball' && !obj.deflected) {
+            obj.vy = (obj.vy || 0) + 0.14 * timeScale;
+            obj.x += (obj.vx * timeScale) - (gameSpeed * moveScale);
+            obj.y += obj.vy * timeScale;
+            let tY = getTerrainY(worldDistance + obj.x);
+            if (obj.y >= tY - 10) {
+                obj.y = tY - 10;
+                obj.vy = -4.2;
+            }
         } else if (obj.type === 'fireball' && !obj.deflected) {
             obj.vy += 0.15 * timeScale; 
             obj.x += (obj.vx * timeScale) - (gameSpeed * moveScale);
@@ -907,7 +1103,7 @@ function updateFlyingObjects(timeScale, moveScale) {
             obj.y += obj.vy * timeScale;
         }
 
-        let isCatchable = ['wasp', 'bird', 'bat', 'monkey', 'meteorite', 'fireball', 'falling_rock', 'pigeon', 'pelican', 'soccer_ball'].includes(obj.type);
+        let isCatchable = ['wasp', 'bird', 'bat', 'monkey', 'meteorite', 'fireball', 'falling_rock', 'pigeon', 'pelican', 'soccer_ball', 'phoenix', 'shooting_star', 'beach_ball', 'crab'].includes(obj.type);
 
         if (obj.type === 'meteorite' && !obj.deflected) {
             let tY = getTerrainY(worldDistance + obj.x);
