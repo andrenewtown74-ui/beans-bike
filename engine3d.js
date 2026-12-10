@@ -581,10 +581,26 @@ const Engine3D = (() => {
         pos.needsUpdate = true;
     }
 
+    function updateWeatherPos(playerX, playerZ, dt, timeSec) {
+        if (!weatherGroup) return;
+        weatherGroup.position.x = playerX;
+        updateWeather(playerZ, dt, timeSec);
+    }
+
     function updateSkyFollow(playerZ, dt) {
-        skyGroup.position.z = playerZ;
+        skyGroup.position.set(0, 0, playerZ);
         sunLight.position.set(28, 52, playerZ - 18);
         sunLight.target.position.set(0, 0, playerZ + 12);
+        sunLight.target.updateMatrixWorld();
+        if (moonEarthMesh.visible) {
+            moonEarthMesh.rotation.y += dt * 0.08;
+        }
+    }
+
+    function updateSkyFollowPos(playerX, playerZ, dt) {
+        skyGroup.position.set(playerX, 0, playerZ);
+        sunLight.position.set(playerX + 28, 52, playerZ - 18);
+        sunLight.target.position.set(playerX, 0, playerZ + 12);
         sunLight.target.updateMatrixWorld();
         if (moonEarthMesh.visible) {
             moonEarthMesh.rotation.y += dt * 0.08;
@@ -599,7 +615,9 @@ const Engine3D = (() => {
         init,
         applyTheme,
         updateSkyFollow,
+        updateSkyFollowPos,
         updateWeather,
+        updateWeatherPos,
         render,
         toonMaterial,
         addOutline,

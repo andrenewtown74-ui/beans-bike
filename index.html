@@ -5,23 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Bohnen-Bike">
+    <meta name="apple-mobile-web-app-title" content="Bohnen-Bike Mini-Welt">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#111827">
+    <meta name="theme-color" content="#0f172a">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='38' ry='24' fill='%23ffffff' stroke='%23000000' stroke-width='8' transform='rotate(-20 50 50)'/></svg>" type="image/svg+xml">
-    <title>Bohnen-Bike 3D — Cartoon Edition</title>
+    <title>Bohnen-Bike 3D: Mini-Welt — Fliegenhirn-Edition</title>
     <link rel="stylesheet" href="style3d.css">
+    <link rel="stylesheet" href="micro.css">
 </head>
 <body>
     <div id="game-container">
         <div id="viewport-3d"></div>
 
-        <!-- Matrix Bullet-Time Cinematic Overlay (Letterbox bars + subtle Matrix glow) -->
-        <div id="matrix-overlay" class="hidden">
-            <div class="matrix-bar top"></div>
-            <div class="matrix-bar bottom"></div>
-            <div class="matrix-vignette"></div>
+        <!-- Fly-Brain Hyper-Slowmo Cyan Vision Overlay -->
+        <div id="fly-vision-overlay" class="hidden">
+            <div class="fly-vignette"></div>
+            <div class="fly-scan-badge">⚡ FLIEGENHIRN-ZEITLUPE</div>
         </div>
 
         <!-- In-Game Cartoon HUD -->
@@ -32,25 +32,36 @@
                     <span id="hud-score-val" class="hud-value">0</span>
                 </div>
                 <div class="hud-pill hud-level">
-                    <span class="hud-label">LEVEL</span>
-                    <span id="hud-level-val" class="hud-value">1 / 10 — Wald</span>
+                    <span class="hud-label">RIESEN-WELT</span>
+                    <span id="hud-level-val" class="hud-value">1 / 10 — Riesen-Wald &amp; Stadt</span>
                 </div>
                 <div class="hud-pill hud-lives" id="hud-lives-val">❤️❤️❤️❤️❤️</div>
             </div>
 
-            <div class="hud-center">
+            <div class="hud-center micro-hud-center">
                 <div class="progress-track">
                     <div id="hud-progress-fill" class="progress-fill"></div>
                     <div id="hud-progress-bean" class="progress-bean">🚲</div>
                 </div>
-                <div id="hud-combo" class="hud-combo hidden">🫧 +50</div>
+                <div class="focus-bar-wrap">
+                    <div id="focus-bar-label" class="focus-bar-label">🧠 FLIEGEN-FOKUS (100%)</div>
+                    <div class="focus-bar-bg">
+                        <div id="focus-bar-fill" class="focus-bar-fill"></div>
+                    </div>
+                </div>
+                <div id="hud-combo" class="hud-combo hidden">🚗 UNTERFAHRT! +200</div>
             </div>
 
             <div class="hud-right">
+                <div class="hud-pill hud-timescale" title="Welt-Zeitlupe durch Fliegenhirn">
+                    <span class="hud-label">WELT-ZEIT</span>
+                    <span id="hud-timescale-val" class="hud-value">36%</span>
+                </div>
                 <div class="hud-pill hud-speed">
                     <span class="hud-label">KM/H</span>
-                    <span id="hud-speed-val" class="hud-value">24</span>
+                    <span id="hud-speed-val" class="hud-value">60</span>
                 </div>
+                <button id="music-hud-btn" class="hud-btn" title="Musik an/aus (M)">🎵 Musik: AN</button>
                 <button id="camera-btn" class="hud-btn" title="Kamera wechseln (C)">📷 Cam</button>
                 <button id="pause-btn" class="hud-btn">Pause</button>
                 <button id="headlight-btn" class="hud-btn">Licht: AUS</button>
@@ -58,127 +69,134 @@
             </div>
         </div>
 
-        <!-- Floating Event Banner (Crash, Level Complete, Super-Jump, Warning) -->
+        <!-- Bottom Arm-Snap Dodge Ready Indicators -->
+        <div id="arm-dodge-hud" class="arm-dodge-hud hidden">
+            <div id="arm-left-badge" class="arm-badge ready">💪 Q / 2×◀ ARM-LINKS</div>
+            <div class="arm-hint-mid">LEERTASTE HALTEN / R: 🧗 HOCHHANGELN · SHIFT: SLOMO</div>
+            <div id="arm-right-badge" class="arm-badge ready">ARM-RECHTS E / 2×▶ 💪</div>
+        </div>
+
+        <!-- Mobile Touch Bar -->
+        <div id="micro-touch-bar" class="hidden">
+            <button id="touch-arm-left" class="micro-touch-btn arm-btn">💪 ◀</button>
+            <button id="touch-climb-btn" class="micro-touch-btn climb-btn">🧗 ⬆ HANGELN</button>
+            <button id="touch-reflex-btn" class="micro-touch-btn reflex-btn">🧠 SLOMO</button>
+            <button id="touch-arm-right" class="micro-touch-btn arm-btn">▶ 💪</button>
+        </div>
+
+        <!-- Floating Event Banner -->
         <div id="banner-box" class="hidden">
             <div id="banner-title"></div>
             <div id="banner-sub"></div>
         </div>
 
-        <!-- Rear-Mirror Lane Warnings for Vehicles Approaching From Behind -->
-        <div id="rear-warnings" class="hidden">
-            <div id="rear-warn-left" class="rear-warn hidden">⚠️ VON HINTEN</div>
-            <div id="rear-warn-center" class="rear-warn hidden">⚠️ VON HINTEN</div>
-            <div id="rear-warn-right" class="rear-warn hidden">⚠️ VON HINTEN</div>
-        </div>
-
-        <div id="msg-box" class="hidden"></div>
-
-        <!-- Main Menu / Overlay UI -->
+        <!-- NEW MAIN GAME MENU + SUB-GAMES HUB -->
         <div id="ui-layer">
-            <div class="menu-card">
-                <div class="badge-3d">3D CARTOON EDITION</div>
-                <h1 id="title">BOHNEN-BIKE 3D</h1>
-                <p id="instruction" class="subtitle">Lenke, springe &amp; fang Seifenblasen durch 10 verrückte 3D-Welten!</p>
+            <div class="menu-card micro-menu-card">
+                <div class="badge-3d micro-badge">HAUPTSPIEL · 12:1 MINI-WELT &amp; FLIEGENHIRN-SLOMO</div>
+                <h1 id="title">BOHNEN-BIKE: MINI-WELT</h1>
+                <p id="instruction" class="subtitle">
+                    Alles ist <strong>RIESIG</strong> — du bist winzig! Dein Fliegenhirn sieht die Zeit voraus:
+                    rase <strong>unter haushohen Autos durch</strong> &amp; schnippe dich mit den <strong>Schlapper-Armen</strong> blitzschnell weg!
+                </p>
 
                 <div id="start-menu-buttons">
-                    <button id="btn-start-game" class="menu-btn primary-btn">▶ Spiel Starten</button>
+                    <button id="btn-start-game" class="menu-btn primary-btn">▶ Mini-Welt Starten</button>
                     <div class="menu-row">
-                        <button id="btn-toggle-music" class="menu-btn secondary-btn">🎵 Musik: AUS</button>
+                        <button id="btn-toggle-music" class="menu-btn secondary-btn">🎵 Menü-Musik: AUS</button>
                         <button id="btn-show-highscores" class="menu-btn gold-btn">🏆 Top 20</button>
                     </div>
+
                     <div class="level-select-row">
-                        <label for="start-level-select">Start-Level:</label>
+                        <label for="start-level-select">Riesen-Welt:</label>
                         <select id="start-level-select">
-                            <option value="1">1 — Wald</option>
-                            <option value="2">2 — Schnee</option>
-                            <option value="3">3 — Mond</option>
-                            <option value="4">4 — Dschungel</option>
-                            <option value="5">5 — Höhle</option>
-                            <option value="6">6 — Paris</option>
-                            <option value="7">7 — Strand</option>
-                            <option value="8">8 — Stadion</option>
-                            <option value="9">9 — Vulkan-Insel</option>
-                            <option value="10">10 — Regenbogen</option>
+                            <option value="1">1 — Riesen-Wald &amp; Stadt</option>
+                            <option value="2">2 — Gletscher-Giganten (Schnee)</option>
+                            <option value="3">3 — Titanen-Mond</option>
+                            <option value="4">4 — Urwald der Riesen (Dschungel)</option>
+                            <option value="5">5 — Koloss-Kristallhöhle</option>
+                            <option value="6">6 — Riesen-Paris</option>
+                            <option value="7">7 — Giganten-Strand</option>
+                            <option value="8">8 — Titanen-Stadion</option>
+                            <option value="9">9 — Vulkan-Koloss</option>
+                            <option value="10">10 — Kosmos-Regenbogen</option>
                         </select>
-                        <a href="index2d.html" class="link-2d" title="Zurück zur klassischen 2D-Version">↩ 2D-Version</a>
                     </div>
 
-                    <!-- Lightning Arcade Sektion -->
-                    <div id="lightning-stats">
-                        <h3>⚡ Lightning Arcade</h3>
-                        <div class="lightning-row">
-                            <div>🏆 Pott: <strong id="pot-amount">...</strong> Sats</div>
-                            <div>☕ Dev-Kasse: <strong id="dev-amount">...</strong> Sats</div>
-                        </div>
-                        <div class="lightning-btns">
-                            <button id="btn-play-pot" class="menu-btn lightning-btn">⚡ Um den Pott (21 Sats)</button>
-                            <button id="btn-donate" class="menu-btn donate-btn">☕ Spenden</button>
+                    <!-- SUB-GAMES SECTION ("UNTERGAMES") -->
+                    <div class="subgames-panel">
+                        <div class="subgames-title">🎮 UNTERGAMES (ALLE WEITEREN MODI)</div>
+                        <div class="subgames-grid">
+                            <a href="kart.html" class="subgame-card subgame-kart">
+                                <span class="sg-icon">🏎️</span>
+                                <span class="sg-name">Bohnen-Kart 3D</span>
+                                <span class="sg-desc">10 Kurven-Strecken &amp; Items</span>
+                            </a>
+                            <a href="bike3d.html" class="subgame-card subgame-bike">
+                                <span class="sg-icon">🚲</span>
+                                <span class="sg-name">Bohnen-Bike 3D</span>
+                                <span class="sg-desc">Klassische 3D-Autobahn</span>
+                            </a>
+                            <a href="index2d.html" class="subgame-card subgame-2d">
+                                <span class="sg-icon">🕹️</span>
+                                <span class="sg-name">Klassik 2D</span>
+                                <span class="sg-desc">Original 2D-Physik (10 Level)</span>
+                            </a>
                         </div>
                     </div>
                 </div>
 
                 <div id="keyboard-instructions">
-                    <div><b>A / D</b> oder <b>← / →</b>: Lenken &nbsp;|&nbsp; <b>W / S</b> oder <b>↑ / ↓</b>: Gas / Bremse</div>
-                    <div><b>Leertaste</b>: Springen · <b>2× Leertaste / Shift</b>: Wheelie! · <b>C</b>: Kamera · <b>1–9 / 0</b>: Level</div>
+                    <div><b>A / D</b> oder <b>← / →</b>: Lenken &nbsp;|&nbsp; <b>Q / E</b> (oder <b>2× ←/→</b>): <b>Arm-Ausweichen!</b> &nbsp;|&nbsp; <b>Leertaste halten / R</b>: <b>🧗 Nach oben hangeln!</b></div>
+                    <div><b>Shift / F</b>: Hyper-Zeitlupe (Fliegenhirn) · <b>W / S</b>: Gas/Bremse · <b>C</b>: Kamera · <b>1–9/0</b>: Welt</div>
                 </div>
 
                 <div id="credits">
-                    <span>Bohne: kiwilu</span> · <span>Idee: newtown</span> · <span>Musik: newtown→gemini</span> · <span>3D Cartoon Remake</span>
+                    <span>Bohne: kiwilu</span> · <span>Idee: newtown</span> · <span>Musik: Original 10 Soundtracks</span> · <span>Mini-Welt 3D</span>
                 </div>
-            </div>
-        </div>
-
-        <!-- Subtle Direct-Screen Touch Guide Overlay (Mobile Only, non-blocking) -->
-        <div id="touch-hint" class="hidden">
-            <div class="touch-hint-top">⬆ OBEN HALTEN: GAS · BEIDE SEITEN: WHEELIE!</div>
-            <div class="touch-hint-mid">
-                <span>◀ LINKS HALTEN</span>
-                <span>TIPPEN: JUMP!</span>
-                <span>RECHTS HALTEN ▶</span>
             </div>
         </div>
 
         <!-- Pause Popup -->
         <div id="pause-popup" class="hidden popup-container">
             <h2>⏸ PAUSE</h2>
-            <p style="margin: 0 0 14px; font-weight: 700; color: #374151;">Kurze Verschnaufpause für die Bohne!</p>
+            <p style="margin: 0 0 14px; font-weight: 700; color: #374151;">Zeitlupe angehalten — kurz durchatmen!</p>
             <div style="display: flex; flex-direction: column; gap: 10px;">
                 <button id="pause-resume-btn" class="menu-btn primary-btn">▶ Weiter</button>
-                <button id="pause-restart-btn" class="menu-btn gold-btn">🔄 Neustarten</button>
-                <button id="pause-quit-btn" class="menu-btn secondary-btn" style="background: #fca5a5;">🏠 Beenden (Hauptmenü)</button>
+                <button id="pause-restart-btn" class="menu-btn gold-btn">🔄 Welt neu starten</button>
+                <button id="pause-quit-btn" class="menu-btn secondary-btn" style="background: #fca5a5;">🏠 Hauptmenü</button>
             </div>
         </div>
 
         <!-- Top 20 Highscore Popup -->
         <div id="highscore-popup" class="hidden popup-container">
-            <h2>🏆 Top 20 Fahrer</h2>
+            <h2>🏆 Mini-Welt Top 20</h2>
             <ul id="full-highscore-list">Wird geladen...</ul>
             <button id="close-highscore-btn" class="menu-btn secondary-btn">Schließen</button>
         </div>
 
-        <!-- Name Popup for Highscore -->
+        <!-- Game Over Name Popup -->
         <div id="name-popup" class="hidden popup-container">
-            <h2>🎉 Highscore speichern!</h2>
-            <p>Du hast <span id="popup-score">0</span> Punkte erreicht!</p>
-            <input type="text" id="player-name-input" placeholder="Dein Name" maxlength="15">
-            <button id="save-score-btn" class="menu-btn primary-btn">Speichern &amp; Hauptmenü</button>
-            <button id="skip-score-btn" class="menu-btn secondary-btn" style="margin-top:8px;">Ohne Speichern</button>
+            <h2>🏁 Mini-Welt Ergebnis</h2>
+            <p style="font-weight: 900; font-size: 1.1rem; margin: 4px 0 12px;">Dein Score: <span id="final-score-span">0</span> Punkte</p>
+            <input type="text" id="player-name-input" maxlength="16" placeholder="Dein Name..." style="width: 100%; padding: 10px; border: 3px solid #111827; border-radius: 12px; font-weight: 800; margin-bottom: 10px;">
+            <div style="display: flex; gap: 8px;">
+                <button id="submit-score-btn" class="menu-btn gold-btn">💾 Speichern</button>
+                <button id="play-again-btn" class="menu-btn primary-btn">🔄 Nochmal</button>
+            </div>
         </div>
     </div>
 
-    <!-- Firebase SDK (kompatibel mit bestehender Datenbank) -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-
-    <!-- Three.js UMD (funktioniert sowohl lokal via file:// als auch via HTTP) -->
+    <!-- Three.js r147 UMD + Firebase Compat -->
     <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 
-    <!-- Bestehende Audio & Lightning Module wiederverwenden -->
+    <!-- Core Engine + Bike/Bean + Music + New Micro-World 3D -->
     <script src="audio.js"></script>
     <script src="engine3d.js"></script>
     <script src="models3d.js"></script>
-    <script src="levels3d.js"></script>
-    <script src="game3d.js"></script>
-    <script src="lightning.js"></script>
+    <script src="micro3d.js"></script>
+    <script src="microgame3d.js"></script>
 </body>
 </html>

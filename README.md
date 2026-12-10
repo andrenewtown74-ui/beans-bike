@@ -1,10 +1,21 @@
-# 🚲 Bohnen-Bike 3D (Cartoon Edition)
+# 🚲 Bohnen-Bike 3D: Mini-Welt (Fliegenhirn-Edition)
 
-Ein physikbasiertes **Third-Person-3D-Browserspiel** im knalligen **Cartoon-/Toon-Shading-Stil** (Three.js & Vanilla JavaScript) — inklusive der klassischen **2D-Retrostil-Version**!
+Ein physikbasiertes **Third-Person-3D-Browserspiel** im knalligen **Cartoon-/Toon-Shading-Stil** (Three.js & Vanilla JavaScript) — mit dem brandneuen **Mini-Welt-Hauptspiel** (12:1 Giganten-Perspektive, Fliegenhirn-Zeitlupe, unterfahrbare Riesen-Autos & Schlapper-Arm-Ausweichen) sowie **3 kompletten Untergames**!
 
 🎮 **Direkt spielen (GitHub Pages):**
-* **3D-Version (Standard):** `index.html` → [andrenewtown74-ui.github.io/beans-bike](https://andrenewtown74-ui.github.io/beans-bike/)
-* **Klassische 2D-Version:** `index2d.html` → direkt im Hauptmenü umschaltbar
+* **🪰 HAUPTSPIEL — Bohnen-Bike: Mini-Welt 3D:** `index.html` → [andrenewtown74-ui.github.io/beans-bike](https://andrenewtown74-ui.github.io/beans-bike/)
+* **🏎️ Untergame 1 — Bohnen-Kart 3D (Grand Prix):** `kart.html` → 10 echte kurvige 3D-Rundstrecken, Drift-Turbo, 5 KI-Gegner & 4 Items
+* **🚲 Untergame 2 — Bohnen-Bike 3D (Autobahn-Klassiker):** `bike3d.html` → Die klassische 3D-Einbahnstraße mit Dach-Supersprüngen & Matrix-Zeitlupe
+* **🕹️ Untergame 3 — Klassik 2D:** `index2d.html` → Das originale 2D-Physikspiel mit allen 10 Welten
+
+---
+
+## 🪰 Neues Hauptspiel: Mini-Welt 3D (Fliegenhirn-Edition)
+Das Kult-Fahrrad bleibt, die Bohne bleibt, alle **10 Original-Soundtracks** bleiben — aber die **Welt ist 12× RIESIG**!
+* **Winzige Bohne in einer Welt der Giganten:** Schon in **Welt 1 (Riesen-Wald & Stadt)** türmen sich haushohe Grashalme, gigantische Kiefern, Wolkenkratzer und kolossale Autos über dir auf! Alle 10 Welten wurden komplett im Riesen-Maßstab neu erschaffen.
+* **Unter haushohen Autos durchfahren:** Zwischen den 4 Meter großen, langsam rotierenden Riesen-Reifen liegt ein offener, grün markierter **Unterfahr-Tunnel** — wer sauber durchfährt, sammelt **Unterfahrt-Kombos (`+200`+)** und lädt sein Fliegenhirn auf!
+* **Fliegenhirn (Zeitlupe & Zukunftssicht):** Wie bei einer echten Fliege läuft die gesamte Riesenwelt in bedrohlicher **Zeitlupe (`36%`)**, während deine winzige Bohne in Echtzeit rast! Dein Fliegenhirn projiziert **leuchtende Vorhersage-Ringe & rote Reifenspuren** auf den Asphalt. Mit **`Shift` / `F`** zündest du die **Hyper-Zeitlupe (`13%`)** (inkl. Zeitlupen-Soundtrack-Pitch!), und bei akuter Gefahr löst der automatische **Fliegen-Sinn** aus.
+* **Schlapper-Arm-Ausweichen (`Q` / `E` oder `2× ← / →`):** Schleudere deinen überlangen schwarzen Gummi-Arm seitlich raus und schnippe das gesamte Fahrrad blitzschnell aus der Bahn von Riesen-Reifen, herabstampfenden Turnschuhen, rollenden Cola-Dosen, Riesen-Eicheln, Wasserbomben-Regentropfen oder Zeitlupen-Meteoriten!
 
 ---
 
@@ -58,6 +69,17 @@ Das Spiel erkennt Touch-Geräte automatisch (inkl. Hochformat-Weitwinkel und kom
 * **Kurzes Tippen:** **Springen!**
 * **Vollbild auf dem iPhone:** Seite in Safari öffnen → **Teilen (`□↑`)** → **„Zum Home-Bildschirm“** → über das App-Icon randlos im Vollbild starten.
 
+### 🏎️ Bohnen-Kart 3D — Grand Prix (`kart.html`)
+Das komplette Bohnen-Bike-Universum als echtes **3D-Kurven-Rennspiel** über alle **10 Welten** (3 Runden pro Strecke gegen 5 verrückte KI-Gegner!):
+* **10 echte kurvige 3D-Rundstrecken:** Wald-Ring, Schnee-Serpentine, Mond-Krater-Oval (niedrige Schwerkraft!), Dschungel-Schleife, Kristall-Höhlen-Ring, Grand Prix de Paris (mit Eiffelturm im Infield), Sonnenstrand-Küstenring, Stadion-Arena-Oval, Vulkan-Caldera-Ring und Regenbogen-Grand-Prix (schwebend im Sternenhimmel!).
+* **Kurven-Drift & 3-Stufen-Mini-Turbo:** `Leertaste` / `Shift` in der Kurve halten → blaue, orange & lila Funken → beim Loslassen Turbo-Boost!
+* **4 typische Bohnen-Items** aus schwebenden 3D-Seifenblasen-Boxen (`E` / `Enter` oder Klick/Tap auf das Item):
+  * `💩 Taubendreck-Falle` (hinter dir abwerfen — lässt Verfolger ausrutschen)
+  * `🚀 Raketen-Ranzen` (zündet Turbo-Flammen direkt am bunten Schulranzen)
+  * `💪 Schlapper-Arm-Lasso` (schleudert den riesigen Gummi-Arm nach vorn, dreht den Gegner weg & zieht dich vorbei!)
+  * `🫧 Seifenblasen-Schild` (schützt vor Fallen & rempelt Gegner zur Seite)
+* **Live-2D-Minimap, 1.–6.-Platz-Anzeige, 3-2-1-LOS!!-Raketenstart & Top-20-Bestenliste.**
+
 ### Klassische 2D-Version (`index2d.html`)
 * **Alle 10 Welten** (inkl. aufgewertetem Dschungel, Kristall-Höhle, Beach-Party-Strand, Vulkan-Insel & Regenbogen-Wolkenstraße!).
 * **Tastatur:** `A`/`D` oder Pfeiltasten (Bremsen/Gas), `N` (Hinterrad springen), `M` (Vorderrad springen), `1`–`9` & `0` (Level-Sprung 1–10).
@@ -67,7 +89,8 @@ Das Spiel erkennt Touch-Geräte automatisch (inkl. Hochformat-Weitwinkel und kom
 
 ## 💻 Lokal starten / Projektstruktur
 Das Projekt benötigt **keinen Build-Step** und läuft direkt statisch auf GitHub Pages oder lokal im Browser:
-* **3D-Dateien:** `index.html`, `style3d.css`, `engine3d.js`, `models3d.js`, `levels3d.js`, `game3d.js`, `manifest.json`
+* **3D-Dateien (Bohnen-Bike 3D):** `index.html`, `style3d.css`, `engine3d.js`, `models3d.js`, `levels3d.js`, `game3d.js`, `manifest.json`
+* **3D-Kart-Dateien (Bohnen-Kart 3D):** `kart.html`, `kart.css`, `tracks3d.js`, `kart3d.js`
 * **2D-Dateien:** `index2d.html`, `style.css`, `config.js`, `physics.js`, `render.js`, `game.js`
 * **Gemeinsame Module & Assets:** `audio.js`, `lightning.js`, `level1.json`–`level8.json`, `design_level_1.json`–`design_level_8.json`, `*.mp3`, `werbung.png`
 

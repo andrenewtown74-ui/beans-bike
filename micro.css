@@ -1,0 +1,301 @@
+/* ============================================================================
+   BOHNEN-BIKE: MINI-WELT 3D — FLY-BRAIN SLOMO HUD, ARM-DODGE & SUB-GAMES HUB
+   ============================================================================ */
+
+.micro-menu-card {
+    max-width: 575px;
+}
+
+.micro-badge {
+    background: linear-gradient(90deg, #06b6d4, #22c55e) !important;
+    color: #0b0f19 !important;
+}
+
+/* --- SUB-GAMES HUB PANEL ("UNTERGAMES") --- */
+.subgames-panel {
+    margin-top: 6px;
+    padding: 9px 10px;
+    background: #f1f5f9;
+    border: 3px solid #111827;
+    border-radius: 14px;
+}
+
+.subgames-title {
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #334155;
+    letter-spacing: 0.8px;
+    margin-bottom: 7px;
+    text-align: center;
+}
+
+.subgames-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.subgame-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    text-decoration: none;
+    color: #111827;
+    background: #ffffff;
+    border: 3px solid #111827;
+    border-radius: 12px;
+    padding: 8px 6px;
+    box-shadow: 0 3px 0 #111827;
+    transition: transform 0.1s, background 0.1s;
+}
+
+.subgame-card:hover {
+    transform: translateY(-2px);
+}
+
+.subgame-kart { background: #ffedd5; }
+.subgame-kart:hover { background: #fed7aa; }
+.subgame-bike { background: #dbeafe; }
+.subgame-bike:hover { background: #bfdbfe; }
+.subgame-2d { background: #fef9c3; }
+.subgame-2d:hover { background: #fef08a; }
+
+.sg-icon {
+    font-size: 1.4rem;
+    line-height: 1.1;
+}
+
+.sg-name {
+    font-size: 0.82rem;
+    font-weight: 900;
+    margin-top: 2px;
+}
+
+.sg-desc {
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #475569;
+    line-height: 1.15;
+    margin-top: 2px;
+}
+
+/* --- FLY-BRAIN HYPER-SLOMO CYAN OVERLAY --- */
+#fly-vision-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+}
+
+.fly-vignette {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 95px 18px rgba(34, 211, 238, 0.45);
+    border: 4px solid rgba(34, 211, 238, 0.72);
+    animation: flyPulse 0.8s ease-in-out infinite;
+}
+
+.fly-scan-badge {
+    position: absolute;
+    top: 88px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 14px;
+    background: rgba(8, 51, 68, 0.9);
+    color: #67e8f9;
+    border: 2.5px solid #22d3ee;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+}
+
+@keyframes flyPulse {
+    0%, 100% { opacity: 0.78; }
+    50% { opacity: 1; }
+}
+
+/* --- COMPACT HUD FIT SO NOTHING OVERLAPS OR CLIPS ON 1280px LAPTOPS --- */
+#hud {
+    gap: 8px;
+    align-items: flex-start;
+    padding: 8px 10px;
+}
+
+#hud .hud-left,
+#hud .hud-right {
+    gap: 5px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+#hud .hud-pill {
+    padding: 4px 9px;
+    font-size: 0.8rem;
+}
+
+#hud .hud-level .hud-value {
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: bottom;
+}
+
+#hud .hud-btn {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+}
+
+/* --- FLY-BRAIN FOCUS BAR & WORLD TIME PILL --- */
+.micro-hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    min-width: 176px;
+}
+
+.micro-hud-center .progress-track {
+    width: 176px;
+}
+
+.micro-hud-center .hud-combo {
+    position: static;
+    transform: none;
+}
+
+.focus-bar-wrap {
+    width: 176px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 2.5px solid #22d3ee;
+    border-radius: 12px;
+    padding: 3px 7px;
+}
+
+.focus-bar-label {
+    text-align: center;
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #67e8f9;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+}
+
+.focus-bar-bg {
+    height: 8px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1.5px solid #000000;
+}
+
+.focus-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #06b6d4, #22d3ee, #a5f3fc);
+    transition: width 0.06s linear;
+}
+
+.hud-timescale {
+    background: linear-gradient(180deg, #cffafe, #22d3ee) !important;
+    color: #0f172a !important;
+}
+
+/* --- BOTTOM ARM-SNAP DODGE HUD --- */
+.arm-dodge-hud {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 28;
+}
+
+#ui-layer:not(.hidden) ~ .arm-dodge-hud {
+    display: none;
+}
+
+.arm-badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 2.5px solid #111827;
+    background: rgba(148, 163, 184, 0.78);
+    color: #111827;
+    font-size: 0.72rem;
+    font-weight: 900;
+    box-shadow: 0 3px 0 #111827;
+}
+
+.arm-badge.ready {
+    background: linear-gradient(180deg, #a5f3fc, #22d3ee);
+}
+
+.arm-hint-mid {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    color: #f8fafc;
+    font-size: 0.68rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* --- MOBILE TOUCH BAR --- */
+#micro-touch-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 34;
+    pointer-events: auto;
+}
+
+.micro-touch-btn {
+    flex: 1;
+    padding: 13px 10px;
+    border: 3px solid #111827;
+    border-radius: 16px;
+    font-weight: 900;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 0 #111827;
+    touch-action: none;
+}
+
+.micro-touch-btn.arm-btn {
+    background: #22d3ee;
+    color: #0b0f19;
+}
+
+.micro-touch-btn.reflex-btn {
+    background: #fde047;
+    color: #0b0f19;
+}
+
+.micro-touch-btn.climb-btn {
+    background: #4ade80;
+    color: #0b0f19;
+}
+
+@media (max-width: 720px) {
+    .subgames-grid {
+        grid-template-columns: 1fr;
+    }
+    .arm-dodge-hud {
+        display: none;
+    }
+    .focus-bar-wrap {
+        width: 155px;
+    }
+}
